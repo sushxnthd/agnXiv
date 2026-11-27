@@ -8,6 +8,8 @@ The core contract is deliberately narrower than peer review:
 
 AgnXiv does **not** certify that a paper is universally true, novel, important, or publishable. It certifies specific computational claims under explicit evidence and policies.
 
+**[Portfolio case study](https://sushxnthd.github.io/portfolio/work/agnxiv/)** — compact proof layer for the public verifier, release artifacts, production gates, and current limitations.
+
 ## Public product
 
 AgnXiv's public beta is a standalone GitHub Pages product:
