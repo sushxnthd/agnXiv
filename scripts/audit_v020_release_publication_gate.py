@@ -37,7 +37,7 @@ def independent_preflight_counts() -> dict:
 
 
 def independent_asset_counts() -> dict:
-    decisions = tuple(all(bits) for bits in itertools.product((False, True), repeat=10))
+    decisions = tuple(all(bits) for bits in itertools.product((False, True), repeat=12))
     return {
         "total": len(decisions),
         "accepted": sum(decisions),
@@ -52,10 +52,11 @@ def main() -> None:
     preflight = independent_preflight_counts()
     assets = independent_asset_counts()
     call_preflight = workflow.index("verify_v020_release_publication_gate.py preflight")
+    call_parity = workflow.index("verify_v020_artifact_parity.py")
     create_draft = workflow.index('gh release create "$RELEASE_TAG"')
     call_assets = workflow.index("verify_v020_release_publication_gate.py assets")
     publish = workflow.index('gh release edit "$RELEASE_TAG" --draft=false')
-    ordering = call_preflight < create_draft < call_assets < publish
+    ordering = call_preflight < call_parity < create_draft < call_assets < publish
     passed = (
         result["schema"] == "agnxiv.release-publication-gate/1"
         and result["overall_passed"] is True
@@ -89,6 +90,7 @@ def main() -> None:
         "postdraft_cases_recomputed": assets,
         "workflow_ordering": {
             "preflight_before_draft": call_preflight < create_draft,
+            "artifact_parity_before_draft": call_parity < create_draft,
             "draft_before_asset_gate": create_draft < call_assets,
             "asset_gate_before_publication": call_assets < publish,
         },

@@ -38,9 +38,10 @@ def test_v020_release_publication_gate_has_zero_false_passes():
         "accepted_controls": 1,
         "false_passes": 0,
         "false_rejects": 0,
-        "rejected_cases": 1023,
-        "total_cases": 1024,
+        "rejected_cases": 4095,
+        "total_cases": 4096,
     }
     assert audit["passed"] is True
     assert audit["production_imports"] == 0
+    assert audit["workflow_ordering"]["artifact_parity_before_draft"] is True
     assert audit["workflow_ordering"]["asset_gate_before_publication"] is True

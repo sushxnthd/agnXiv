@@ -14,7 +14,9 @@ def test_v020_candidate_version_and_release_evidence_gate_are_bound():
 
     assert metadata["project"]["version"] == "0.2.0"
     assert "0.2.0 - release candidate" in changelog
-    assert "python -m build --sdist --wheel" in workflow
+    assert "python -m build --no-isolation --sdist --wheel" in workflow
+    assert "verify_v020_artifact_parity.py" in workflow
+    assert "agnxiv-v0.2.0-artifact-parity.json" in workflow
     assert "agnxiv-0.2.0-py3-none-any.whl[pdf]" in workflow
     assert "/tmp/agnxiv-release-venv/bin/agnxiv doctor" in workflow
     assert "/tmp/agnxiv-release-venv/bin/agnxiv verify-external" in workflow

@@ -13,6 +13,7 @@ from pathlib import Path
 EXPECTED_RELEASE_ASSETS = {
     "agnxiv-0.2.0-py3-none-any.whl",
     "agnxiv-0.2.0.tar.gz",
+    "agnxiv-v0.2.0-artifact-parity.json",
     "agnxiv-v0.2.0-external-audit.json",
     "agnxiv-v0.2.0-release-manifest.json",
 }
@@ -117,6 +118,24 @@ def authorize_assets(
         require(path.stat().st_size == item.get("size"), f"manifest size mismatch: {path.name}")
         require(sha256(path) == item.get("sha256"), f"manifest hash mismatch: {path.name}")
 
+    parity = json.loads(
+        (download_dir / "agnxiv-v0.2.0-artifact-parity.json").read_text(encoding="utf-8")
+    )
+    require(parity.get("schema") == "agnxiv.artifact-parity/1", "parity schema mismatch")
+    require(parity.get("passed") is True, "artifact parity did not pass")
+    require(parity.get("byte_identical") is True, "artifact wheels are not identical")
+    require(parity.get("commit") == candidate_commit, "parity report commit mismatch")
+    require(
+        parity.get("checkout_wheel", {}).get("sha256")
+        == sha256(download_dir / "agnxiv-0.2.0-py3-none-any.whl"),
+        "parity report wheel hash mismatch",
+    )
+    require(
+        parity.get("sdist", {}).get("sha256")
+        == sha256(download_dir / "agnxiv-0.2.0.tar.gz"),
+        "parity report sdist hash mismatch",
+    )
+
     return {
         "authorized": True,
         "candidate_commit": candidate_commit,
@@ -136,6 +155,17 @@ def valid_fixture(root: Path, candidate: str, tag: str) -> tuple[Path, Path, Pat
     }
     for name, payload in payloads.items():
         (asset_dir / name).write_bytes(payload)
+    parity = {
+        "schema": "agnxiv.artifact-parity/1",
+        "commit": candidate,
+        "passed": True,
+        "byte_identical": True,
+        "checkout_wheel": {"sha256": hashlib.sha256(payloads["agnxiv-0.2.0-py3-none-any.whl"]).hexdigest()},
+        "sdist": {"sha256": hashlib.sha256(payloads["agnxiv-0.2.0.tar.gz"]).hexdigest()},
+    }
+    parity_payload = json.dumps(parity, sort_keys=True).encode()
+    payloads["agnxiv-v0.2.0-artifact-parity.json"] = parity_payload
+    (asset_dir / "agnxiv-v0.2.0-artifact-parity.json").write_bytes(parity_payload)
     manifest = {
         "schema": "agnxiv.release/1",
         "version": "0.2.0",
@@ -214,7 +244,7 @@ def run_asset_matrix() -> dict:
     candidate, tag = "a" * 40, "v0.2.0"
     accepted = false_passes = false_rejects = 0
     total = 0
-    for bits in itertools.product((False, True), repeat=10):
+    for bits in itertools.product((False, True), repeat=12):
         total += 1
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -246,6 +276,17 @@ def run_asset_matrix() -> dict:
                         item["size"] = target.stat().st_size
             if not bits[9]:
                 manifest["artifacts"][0]["sha256"] = "0" * 64
+            parity_path = asset_dir / "agnxiv-v0.2.0-artifact-parity.json"
+            parity = json.loads(parity_path.read_text())
+            if not bits[10]:
+                parity["commit"] = "b" * 40
+            if not bits[11]:
+                parity["checkout_wheel"]["sha256"] = "0" * 64
+            parity_path.write_text(json.dumps(parity, sort_keys=True), encoding="utf-8")
+            for item in manifest["artifacts"]:
+                if item["name"] == parity_path.name:
+                    item["size"] = parity_path.stat().st_size
+                    item["sha256"] = sha256(parity_path)
             manifest_path.write_text(json.dumps(manifest, sort_keys=True), encoding="utf-8")
             for item in metadata:
                 if item["name"] == manifest_path.name:

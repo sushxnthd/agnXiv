@@ -77,12 +77,24 @@ jobs:
           python-version: "3.11"
 
       - name: Build exact distributions
+        env:
+          SOURCE_DATE_EPOCH: "0"
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_COMMIT"
-          python -m pip install "build==1.3.0"
-          python -m build --sdist --wheel
+          python -m pip install "build==1.3.0" "hatchling==1.33.0"
+          python -m build --no-isolation --sdist --wheel
           test -f dist/agnxiv-0.2.0-py3-none-any.whl
           test -f dist/agnxiv-0.2.0.tar.gz
+
+      - name: Require exact source-to-wheel artifact parity
+        env:
+          SOURCE_DATE_EPOCH: "0"
+        run: |
+          python scripts/verify_v020_artifact_parity.py \
+            --sdist dist/agnxiv-0.2.0.tar.gz \
+            --checkout-wheel dist/agnxiv-0.2.0-py3-none-any.whl \
+            --commit "$CANDIDATE_COMMIT" \
+            --output /tmp/agnxiv-v0.2.0-artifact-parity.json
 
       - name: Clean-install and exercise the candidate wheel
         run: |
@@ -124,6 +136,7 @@ jobs:
           files = [
               Path("dist/agnxiv-0.2.0-py3-none-any.whl"),
               Path("dist/agnxiv-0.2.0.tar.gz"),
+              Path("/tmp/agnxiv-v0.2.0-artifact-parity.json"),
               audit_path,
           ]
           manifest = {
@@ -145,6 +158,7 @@ jobs:
                   "dependency_check": True,
                   "doctor_ready": True,
                   "pinned_external_workflow_completed": True,
+                  "source_to_wheel_byte_identity": True,
                   "final_verdict": "UNABLE_TO_VERIFY",
                   "false_pass": False,
               },
@@ -161,6 +175,7 @@ jobs:
           assets=(
             dist/agnxiv-0.2.0-py3-none-any.whl
             dist/agnxiv-0.2.0.tar.gz
+            /tmp/agnxiv-v0.2.0-artifact-parity.json
             /tmp/agnxiv-v0.2.0-external-audit.json
             /tmp/agnxiv-v0.2.0-release-manifest.json
           )
@@ -200,6 +215,7 @@ jobs:
           expected = {
               "agnxiv-0.2.0-py3-none-any.whl",
               "agnxiv-0.2.0.tar.gz",
+              "agnxiv-v0.2.0-artifact-parity.json",
               "agnxiv-v0.2.0-external-audit.json",
               "agnxiv-v0.2.0-release-manifest.json",
           }
@@ -260,6 +276,7 @@ jobs:
           path: |
             dist/agnxiv-0.2.0-py3-none-any.whl
             dist/agnxiv-0.2.0.tar.gz
+            /tmp/agnxiv-v0.2.0-artifact-parity.json
             /tmp/agnxiv-v0.2.0-external-audit.json
             /tmp/agnxiv-v0.2.0-release-manifest.json
           retention-days: 90

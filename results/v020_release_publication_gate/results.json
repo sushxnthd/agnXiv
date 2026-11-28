@@ -4,8 +4,8 @@
     "accepted_controls": 1,
     "false_passes": 0,
     "false_rejects": 0,
-    "rejected_cases": 1023,
-    "total_cases": 1024
+    "rejected_cases": 4095,
+    "total_cases": 4096
   },
   "preflight": {
     "accepted_controls": 3,
