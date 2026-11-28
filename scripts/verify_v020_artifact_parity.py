@@ -123,13 +123,16 @@ def rebuild_and_verify(
     *, sdist: Path, checkout_wheel: Path, commit: str, output: Path, workdir: Path | None
 ) -> dict:
     require(len(commit) == 40 and all(char in "0123456789abcdef" for char in commit), "invalid commit")
-    backend = importlib.metadata.version("hatchling")
-    require(backend == EXPECTED_BACKEND, "unpinned hatchling backend")
     owned_temp = tempfile.TemporaryDirectory() if workdir is None else None
     root = Path(owned_temp.name) if owned_temp is not None else workdir
     assert root is not None
     try:
         extracted, sdist_members = safe_extract_sdist(sdist, root / "source")
+        try:
+            backend = importlib.metadata.version("hatchling")
+        except importlib.metadata.PackageNotFoundError as error:
+            raise ParityError("hatchling build backend is not installed") from error
+        require(backend == EXPECTED_BACKEND, "unpinned hatchling backend")
         rebuilt_dir = root / "rebuilt"
         rebuilt_dir.mkdir(parents=True, exist_ok=True)
         environment = os.environ.copy()
