@@ -14,6 +14,15 @@ not claims about the existing public artifact.
   run 46180751259. Exact-head run 46212499292 passed with zero findings and
   completed both health and fail-closed readiness smoke tests.
 
+### Release verification
+
+- The downloaded v0.2.0 candidate is now independently reconstructable from a
+  deterministic five-file review bundle. Primary and zero-import checks bind
+  the exact commit, manifest hashes, wheel/sdist Python sources, pinned external
+  paper and repository, execution integrity, and conservative verdict. A
+  prospectively frozen matrix rejects 192/192 mutations with zero false passes
+  while accepting 32/32 valid archive-layout controls.
+
 ## 0.2.0 - release candidate
 
 This section describes the candidate artifacts on the research branch. It is

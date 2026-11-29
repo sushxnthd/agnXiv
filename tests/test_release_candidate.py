@@ -22,5 +22,10 @@ def test_v020_candidate_version_and_release_evidence_gate_are_bound():
     assert "/tmp/agnxiv-release-venv/bin/agnxiv verify-external" in workflow
     assert '"schema": "agnxiv.release-candidate/1"' in workflow
     assert '"published_release": False' in workflow
+    assert "build_v020_candidate_review_bundle.py" in workflow
+    assert "verify_v020_release_candidate_bundle.py" in workflow
+    assert "audit_v020_release_candidate_bundle.py" in workflow
+    assert "stress_v020_release_candidate_bundle.py" in workflow
+    assert "agnxiv-v0.2.0-independent-review" in workflow
     assert "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02" in workflow
     assert "does not authorize" in " ".join(gate.split())

@@ -18,6 +18,9 @@ The hosted workflow must:
    hash, and bounded acceptance outcome; and
 8. preserve both distributions, the audit record, and manifest as one hosted
    artifact.
+9. build a deterministic five-file reviewer bundle, independently reconstruct
+   its commit, artifact, package, paper, repository, execution, and verdict
+   bindings, and preserve a zero-false-pass adversarial audit separately.
 
 A passing candidate is necessary but not sufficient for release. It does not
 authorize merging PR #50, creating a tag, publishing to PyPI, claiming a hosted
@@ -36,3 +39,9 @@ external-paper workflow, and conservative `UNABLE_TO_VERIFY` with no false
 pass. The exact-head service-image, security-audit, production-gate, test, and
 external-benchmark workflows also passed. See
 `docs/V020_SERVICE_IMAGE_PAM_ZSTD_RESULT.md` for bounded evidence and hashes.
+
+The downloaded artifact was subsequently checked by two independent
+reconstruction paths at protocol commit `edb12e471e1384720f1aa6063a72ebbf4b9a8ae6`.
+All 39 wheel Python modules matched all 39 sdist modules byte-for-byte; the
+verifier rejected 192/192 frozen mutations and accepted 32/32 serialization
+controls. See `docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md`.

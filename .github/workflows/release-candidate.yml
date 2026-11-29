@@ -8,8 +8,14 @@ on:
       - "CHANGELOG.md"
       - "docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md"
       - "docs/RELEASE_CANDIDATE_0_2_0.md"
+      - "docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md"
       - "scripts/verify_v020_artifact_parity.py"
+      - "scripts/build_v020_candidate_review_bundle.py"
+      - "scripts/verify_v020_release_candidate_bundle.py"
+      - "scripts/audit_v020_release_candidate_bundle.py"
+      - "scripts/stress_v020_release_candidate_bundle.py"
       - "tests/test_release_candidate.py"
+      - "tests/test_v020_release_candidate_bundle.py"
       - "tests/test_v020_artifact_parity.py"
       - ".github/workflows/release-candidate.yml"
   pull_request:
@@ -19,8 +25,14 @@ on:
       - "CHANGELOG.md"
       - "docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md"
       - "docs/RELEASE_CANDIDATE_0_2_0.md"
+      - "docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md"
       - "scripts/verify_v020_artifact_parity.py"
+      - "scripts/build_v020_candidate_review_bundle.py"
+      - "scripts/verify_v020_release_candidate_bundle.py"
+      - "scripts/audit_v020_release_candidate_bundle.py"
+      - "scripts/stress_v020_release_candidate_bundle.py"
       - "tests/test_release_candidate.py"
+      - "tests/test_v020_release_candidate_bundle.py"
       - "tests/test_v020_artifact_parity.py"
       - ".github/workflows/release-candidate.yml"
   workflow_dispatch:
@@ -147,6 +159,33 @@ jobs:
           print(json.dumps(manifest, indent=2, sort_keys=True))
           PY
 
+      - name: Build and independently falsify the reviewer bundle
+        env:
+          CANDIDATE_COMMIT: ${{ github.sha }}
+        run: |
+          python scripts/build_v020_candidate_review_bundle.py \
+            --input dist/agnxiv-0.2.0-py3-none-any.whl \
+            --input dist/agnxiv-0.2.0.tar.gz \
+            --input /tmp/agnxiv-v0.2.0-artifact-parity.json \
+            --input /tmp/agnxiv-v0.2.0-external-audit.json \
+            --input /tmp/agnxiv-v0.2.0-release-manifest.json \
+            --output /tmp/agnxiv-v0.2.0-review-bundle.zip
+          review_sha=$(sha256sum /tmp/agnxiv-v0.2.0-review-bundle.zip | cut -d ' ' -f1)
+          python scripts/verify_v020_release_candidate_bundle.py \
+            --bundle /tmp/agnxiv-v0.2.0-review-bundle.zip \
+            --expected-archive-sha256 "$review_sha" \
+            --expected-commit "$CANDIDATE_COMMIT" \
+            --output /tmp/agnxiv-v0.2.0-review.json
+          python scripts/audit_v020_release_candidate_bundle.py \
+            --bundle /tmp/agnxiv-v0.2.0-review-bundle.zip \
+            --expected-archive-sha256 "$review_sha" \
+            --expected-commit "$CANDIDATE_COMMIT" \
+            --output /tmp/agnxiv-v0.2.0-review-independent-audit.json
+          python scripts/stress_v020_release_candidate_bundle.py \
+            --bundle /tmp/agnxiv-v0.2.0-review-bundle.zip \
+            --expected-commit "$CANDIDATE_COMMIT" \
+            --output /tmp/agnxiv-v0.2.0-review-stress.json
+
       - name: Preserve candidate distributions and audit evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -158,5 +197,18 @@ jobs:
             /tmp/agnxiv-v0.2.0-artifact-parity.json
             /tmp/agnxiv-v0.2.0-external-audit.json
             /tmp/agnxiv-v0.2.0-release-manifest.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Preserve independent-review bundle and falsification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agnxiv-v0.2.0-independent-review
+          path: |
+            /tmp/agnxiv-v0.2.0-review-bundle.zip
+            /tmp/agnxiv-v0.2.0-review.json
+            /tmp/agnxiv-v0.2.0-review-independent-audit.json
+            /tmp/agnxiv-v0.2.0-review-stress.json
           retention-days: 90
           if-no-files-found: error

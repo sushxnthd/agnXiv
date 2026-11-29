@@ -10,6 +10,7 @@ Production grade means the system remains scientifically conservative and operat
 - [x] Setup failures produce nonzero exit status and a durable audit record without creating a scientific false pass.
 - [x] The exact-head clean-runner acceptance workflow completes the pinned real external paper/repository case and preserves its audit artifact.
 - [x] The exact-head dependency audit and service-image scan pass with the repaired Python and Debian package floors. See `docs/V020_SERVICE_IMAGE_PAM_ZSTD_RESULT.md`.
+- [x] The downloaded v0.2.0 candidate bundle is independently reconstructable: exact file-set/hash binding, wheel/sdist Python parity, pinned external identities, conservative abstention, and a 192-case zero-false-pass mutation matrix pass. See `docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.
