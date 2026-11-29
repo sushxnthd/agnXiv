@@ -1,0 +1,230 @@
+name: v0.2.0 release candidate
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "pyproject.toml"
+      - "CHANGELOG.md"
+      - "docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md"
+      - "docs/RELEASE_CANDIDATE_0_2_0.md"
+      - "docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md"
+      - "scripts/verify_v020_artifact_parity.py"
+      - "scripts/build_v020_candidate_review_bundle.py"
+      - "scripts/verify_v020_release_candidate_bundle.py"
+      - "scripts/audit_v020_release_candidate_bundle.py"
+      - "scripts/stress_v020_release_candidate_bundle.py"
+      - "scripts/verify_release_candidate_identity.py"
+      - "scripts/audit_release_candidate_identity.py"
+      - "tests/test_release_candidate.py"
+      - "tests/test_release_candidate_identity.py"
+      - "tests/test_v020_release_candidate_bundle.py"
+      - "tests/test_v020_artifact_parity.py"
+      - ".github/workflows/release-candidate.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "pyproject.toml"
+      - "CHANGELOG.md"
+      - "docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md"
+      - "docs/RELEASE_CANDIDATE_0_2_0.md"
+      - "docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md"
+      - "scripts/verify_v020_artifact_parity.py"
+      - "scripts/build_v020_candidate_review_bundle.py"
+      - "scripts/verify_v020_release_candidate_bundle.py"
+      - "scripts/audit_v020_release_candidate_bundle.py"
+      - "scripts/stress_v020_release_candidate_bundle.py"
+      - "scripts/verify_release_candidate_identity.py"
+      - "scripts/audit_release_candidate_identity.py"
+      - "tests/test_release_candidate.py"
+      - "tests/test_release_candidate_identity.py"
+      - "tests/test_v020_release_candidate_bundle.py"
+      - "tests/test_v020_artifact_parity.py"
+      - ".github/workflows/release-candidate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-clean-install-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CANDIDATE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.CANDIDATE_COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+
+      - name: Require exact persistent-branch candidate identity
+        run: |
+          python scripts/verify_release_candidate_identity.py verify \
+            --event-name "$GITHUB_EVENT_NAME" \
+            --github-sha "$GITHUB_SHA" \
+            --pr-head-sha "$PR_HEAD_SHA" \
+            --expected-candidate "$CANDIDATE_COMMIT" \
+            --checked-out-commit "$(git rev-parse HEAD)" \
+            --output /tmp/agnxiv-v0.2.0-candidate-identity.json
+
+      - name: Build wheel and source archive
+        env:
+          SOURCE_DATE_EPOCH: "0"
+        run: |
+          python -m pip install "build==1.3.0" "hatchling==1.33.0"
+          python -m build --no-isolation --sdist --wheel
+          test -f dist/agnxiv-0.2.0-py3-none-any.whl
+          test -f dist/agnxiv-0.2.0.tar.gz
+
+      - name: Require exact source-to-wheel artifact parity
+        env:
+          SOURCE_DATE_EPOCH: "0"
+        run: |
+          python scripts/verify_v020_artifact_parity.py \
+            --sdist dist/agnxiv-0.2.0.tar.gz \
+            --checkout-wheel dist/agnxiv-0.2.0-py3-none-any.whl \
+            --commit "$CANDIDATE_COMMIT" \
+            --output /tmp/agnxiv-v0.2.0-artifact-parity.json
+
+      - name: Install only the candidate wheel in a clean environment
+        run: |
+          python -m venv /tmp/agnxiv-release-venv
+          /tmp/agnxiv-release-venv/bin/python -m pip install             "dist/agnxiv-0.2.0-py3-none-any.whl[pdf]"
+          /tmp/agnxiv-release-venv/bin/python -m pip check
+          /tmp/agnxiv-release-venv/bin/python - <<'PY'
+          from importlib.metadata import version
+          assert version("agnxiv") == "0.2.0"
+          PY
+          /tmp/agnxiv-release-venv/bin/agnxiv --help
+          /tmp/agnxiv-release-venv/bin/agnxiv doctor
+
+      - name: Complete the pinned external paper workflow from the wheel
+        run: |
+          /tmp/agnxiv-release-venv/bin/agnxiv verify-external             --repository synthiumjp/metacognitive-monitoring-battery             --repository-ref 2f83d0fa506e7af2b72ca191b65ce42e07c9e185             --arxiv-id 2604.15702v2             --expected-manuscript-sha256 f60c57f5c39453638b82b8eb1317db6b9e92d440ddf4b06eaab0a6f3a08605a7             --output /tmp/agnxiv-v0.2.0-external-audit.json
+
+      - name: Require measured evidence and conservative abstention
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          payload = json.loads(
+              Path("/tmp/agnxiv-v0.2.0-external-audit.json").read_text(encoding="utf-8")
+          )
+          assert payload["schema"] == "agnxiv.external-run/1"
+          assert payload["status"] == "needs_review"
+          assert payload["error"] is None
+          assert payload["readiness"]["ready"] is True
+          bundle = payload["result"]["bundle"]
+          assert bundle["record"]["verdict"] == "UNABLE_TO_VERIFY"
+          assert bundle["provisional_verdict"] == "CONTRADICTED"
+          assert bundle["record"]["expected"] == 0.51
+          assert bundle["record"]["observed_mean"] == 0.504
+          assert bundle["execution"]["returncode"] == 0
+          assert bundle["observation_method"] == "explicit_regex"
+          assert bundle["provenance"]["git"]["commit"] == (
+              "2f83d0fa506e7af2b72ca191b65ce42e07c9e185"
+          )
+          PY
+
+      - name: Build commit-bound release manifest
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          files = [
+              Path("dist/agnxiv-0.2.0-py3-none-any.whl"),
+              Path("dist/agnxiv-0.2.0.tar.gz"),
+              Path("/tmp/agnxiv-v0.2.0-artifact-parity.json"),
+              Path("/tmp/agnxiv-v0.2.0-external-audit.json"),
+          ]
+          manifest = {
+              "schema": "agnxiv.release-candidate/1",
+              "version": "0.2.0",
+              "commit": os.environ["CANDIDATE_COMMIT"],
+              "published_release": False,
+              "artifacts": [
+                  {
+                      "name": path.name,
+                      "size": path.stat().st_size,
+                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                  }
+                  for path in files
+              ],
+              "acceptance": {
+                  "clean_wheel_install": True,
+                  "dependency_check": True,
+                  "doctor_ready": True,
+                  "pinned_external_workflow_completed": True,
+                  "source_to_wheel_byte_identity": True,
+                  "final_verdict": "UNABLE_TO_VERIFY",
+                  "false_pass": False,
+              },
+          }
+          Path("/tmp/agnxiv-v0.2.0-release-manifest.json").write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(manifest, indent=2, sort_keys=True))
+          PY
+
+      - name: Build and independently falsify the reviewer bundle
+        run: |
+          python scripts/build_v020_candidate_review_bundle.py \
+            --input dist/agnxiv-0.2.0-py3-none-any.whl \
+            --input dist/agnxiv-0.2.0.tar.gz \
+            --input /tmp/agnxiv-v0.2.0-artifact-parity.json \
+            --input /tmp/agnxiv-v0.2.0-external-audit.json \
+            --input /tmp/agnxiv-v0.2.0-release-manifest.json \
+            --output /tmp/agnxiv-v0.2.0-review-bundle.zip
+          review_sha=$(sha256sum /tmp/agnxiv-v0.2.0-review-bundle.zip | cut -d ' ' -f1)
+          python scripts/verify_v020_release_candidate_bundle.py \
+            --bundle /tmp/agnxiv-v0.2.0-review-bundle.zip \
+            --expected-archive-sha256 "$review_sha" \
+            --expected-commit "$CANDIDATE_COMMIT" \
+            --output /tmp/agnxiv-v0.2.0-review.json
+          python scripts/audit_v020_release_candidate_bundle.py \
+            --bundle /tmp/agnxiv-v0.2.0-review-bundle.zip \
+            --expected-archive-sha256 "$review_sha" \
+            --expected-commit "$CANDIDATE_COMMIT" \
+            --output /tmp/agnxiv-v0.2.0-review-independent-audit.json
+          python scripts/stress_v020_release_candidate_bundle.py \
+            --bundle /tmp/agnxiv-v0.2.0-review-bundle.zip \
+            --expected-commit "$CANDIDATE_COMMIT" \
+            --output /tmp/agnxiv-v0.2.0-review-stress.json
+
+      - name: Preserve candidate distributions and audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agnxiv-v0.2.0-release-candidate
+          path: |
+            dist/agnxiv-0.2.0-py3-none-any.whl
+            dist/agnxiv-0.2.0.tar.gz
+            /tmp/agnxiv-v0.2.0-artifact-parity.json
+            /tmp/agnxiv-v0.2.0-external-audit.json
+            /tmp/agnxiv-v0.2.0-release-manifest.json
+            /tmp/agnxiv-v0.2.0-candidate-identity.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Preserve independent-review bundle and falsification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agnxiv-v0.2.0-independent-review
+          path: |
+            /tmp/agnxiv-v0.2.0-review-bundle.zip
+            /tmp/agnxiv-v0.2.0-review.json
+            /tmp/agnxiv-v0.2.0-review-independent-audit.json
+            /tmp/agnxiv-v0.2.0-review-stress.json
+          retention-days: 90
+          if-no-files-found: error

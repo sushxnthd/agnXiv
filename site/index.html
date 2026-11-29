@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="AgnXiv turns computational research claims into executable, evidence-bound verification records.">
+  <meta name="theme-color" content="#09060f">
+  <title>AgnXiv — executable verification for computational research</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="home">
+  <div class="site-grid" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="shell nav-shell">
+      <a class="brand brand-lockup" href="./">
+        <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-stack"><strong>agnXiv</strong><small>Kernellum Labs</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="./lookup.html">Evidence</a>
+        <a href="./verify.html">Verify</a>
+        <a href="#protocol">Protocol</a>
+        <a href="#validation">Validation</a>
+      </nav>
+      <a class="release-pill" href="https://github.com/sushxnthd/agnXiv/releases/tag/v0.1.0"><span class="pulse"></span><b>v0.1.0</b><span>PUBLIC BETA</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <div class="hero-copy">
+        <div class="kicker"><span class="pixel-chip">SCIENTIFIC VERIFICATION INFRASTRUCTURE</span><span>01 / PUBLIC BETA</span></div>
+        <h1>RESEARCH<br><span>THAT RUNS.</span></h1>
+        <p class="lede">AgnXiv turns quantitative claims into executable verification records—pinning source, environment, evidence, verdict, and provenance into one replayable scientific object.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="./verify.html">VERIFY A PAPER <span>↗</span></a>
+          <a class="button ghost" href="./lookup.html">EXPLORE EVIDENCE</a>
+        </div>
+        <div class="hero-proof">
+          <div><b>0</b><span>false passes / 308</span></div>
+          <div><b>98.84%</b><span>claim routing R@3</span></div>
+          <div><b>87.5%</b><span>environment recovery</span></div>
+        </div>
+      </div>
+
+      <div class="hero-machine" aria-label="AgnXiv evidence machine visualization">
+        <div class="orb orb-a"></div><div class="orb orb-b"></div>
+        <div class="machine-frame">
+          <div class="machine-top">
+            <span class="pixel">AX / LIVE VERIFICATION</span>
+            <span class="live-dot">RUNNING</span>
+          </div>
+          <div class="iso-scene">
+            <div class="iso-layer layer-paper">
+              <span class="iso-label">PAPER / CLAIM 02</span>
+              <strong>Split-half reliability</strong>
+              <div class="mini-values"><span>reported</span><b>0.510</b><span>± 1%</span></div>
+            </div>
+            <div class="iso-layer layer-code">
+              <span class="iso-label">SOURCE / PINNED</span>
+              <strong>metacognitive-monitoring-battery</strong>
+              <code>2f83d0fa506e7af2…</code>
+            </div>
+            <div class="iso-layer layer-proof">
+              <span class="iso-label">OBSERVATION / BLIND LOCATOR</span>
+              <strong>0.504</strong>
+              <div class="proof-bar"><span></span></div>
+            </div>
+            <div class="iso-core"><span>AX</span></div>
+          </div>
+          <div class="machine-stats">
+            <div><span>VERDICT</span><b class="success">VERIFIED</b></div>
+            <div><span>NETWORK</span><b>OFF</b></div>
+            <div><span>EVIDENCE</span><b>SEALED</b></div>
+          </div>
+        </div>
+        <div class="float-card float-one"><span>DSSE</span><b>SIGNED</b></div>
+        <div class="float-card float-two"><span>SHA256</span><code>7c4a…91e2</code></div>
+      </div>
+    </section>
+
+    <section class="signal-strip">
+      <div class="signal-track">
+        <span>ARXIV</span><i>×</i><span>GITHUB</span><i>×</i><span>CROSSREF</span><i>×</i><span>DATACITE</span><i>×</i><span>DSSE</span><i>×</i><span>IN-TOTO</span><i>×</i><span>POSTGRESQL</span>
+      </div>
+    </section>
+
+    <section class="shell z-section" id="protocol">
+      <div class="section-heading">
+        <div class="eyebrow">01 / VERIFICATION PIPELINE</div>
+        <h2>FROM CLAIM<br>TO SEALED RECORD.</h2>
+        <p>Discovery can be probabilistic. A verdict cannot. AgnXiv freezes the evidence path before comparing against the paper’s reported value.</p>
+      </div>
+      <div class="bento protocol-bento">
+        <article class="bento-card span-2 gradient-card">
+          <div class="card-index">01</div>
+          <div class="card-glyph pixel-glyph">01</div>
+          <h3>PIN THE SOURCE</h3>
+          <p>Versioned paper, exact Git commit, optional DOI identity, and content-addressed scientific inputs.</p>
+          <div class="code-line"><span>source</span><code>→ immutable_ref</code></div>
+        </article>
+        <article class="bento-card">
+          <div class="card-index">02</div>
+          <div class="locator-visual"><span></span><span></span><b></b></div>
+          <h3>FREEZE THE LOCATOR</h3>
+          <p>The observed metric is selected before the reported numeric target can influence comparison.</p>
+        </article>
+        <article class="bento-card">
+          <div class="card-index">03</div>
+          <div class="sandbox-cube"><i></i><i></i><i></i></div>
+          <h3>RUN ISOLATED</h3>
+          <p>No-network container. Non-root execution. Fresh hosted VM. Bounded compute.</p>
+        </article>
+        <article class="bento-card span-2 data-card">
+          <div class="card-index">04</div>
+          <div class="data-visual">
+            <div class="data-head"><span>CLAIM COMPARISON</span><b>PASS</b></div>
+            <div class="data-row"><span>reported</span><strong>0.510</strong><em>reference</em></div>
+            <div class="data-row"><span>observed</span><strong>0.504</strong><em>recomputed</em></div>
+            <div class="data-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <h3>COMPARE UNDER POLICY</h3>
+          <p>Explicit tolerance and abstention logic produce a claim-level verdict—not a paper-level opinion.</p>
+        </article>
+        <article class="bento-card seal-card">
+          <div class="card-index">05</div>
+          <div class="seal-mark">AX</div>
+          <h3>SEAL THE EVIDENCE</h3>
+          <p>Evidence capsule, transparency entry, in-toto statement, and DSSE signature remain replayable.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="performance-section" id="validation">
+      <div class="shell">
+        <div class="section-heading split-heading">
+          <div><div class="eyebrow">02 / VALIDATED SYSTEM</div><h2>THE VERIFIER<br>IS VERIFIED.</h2></div>
+          <p>Production gates are frozen before evaluation. Failed holdouts become development evidence and cannot be recycled as certification data.</p>
+        </div>
+        <div class="performance-grid">
+          <article class="metric-card metric-purple"><span>FALSE-PASS SAFETY</span><strong>0 / 308</strong><p>distinct external negative-control paper clusters</p><div class="metric-footer"><em>95% upper bound</em><b>0.9679%</b></div></article>
+          <article class="metric-card"><span>CLAIM ROUTING</span><strong>98.84%</strong><p>Recall@3 across 86 held-out papers</p><div class="spark-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+          <article class="metric-card"><span>ENVIRONMENT RECOVERY</span><strong>7 / 8</strong><p>held-out dependency-only builds</p><div class="ring"><span>87.5%</span></div></article>
+          <article class="metric-card metric-wide">
+            <div><span>RELEASE INTEGRITY</span><strong>v0.1.0</strong><p>Reproducible package builds, SBOM, checksums, provenance attestation, CodeQL, Trivy, recovery drills.</p></div>
+            <div class="release-stack"><i>WHEEL</i><i>SDIST</i><i>SBOM</i><i>SHA256</i><i>PROVENANCE</i></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell z-section integrations-section">
+      <div class="section-heading">
+        <div class="eyebrow">03 / RESEARCH NETWORK</div>
+        <h2>BUILT AROUND<br>THE SCIENTIFIC STACK.</h2>
+      </div>
+      <div class="integration-grid">
+        <article><div class="integration-icon arxiv">arXiv</div><h3>Paper identity</h3><p>Versioned manuscripts become the immutable claim source.</p></article>
+        <article><div class="integration-icon github">GH</div><h3>Source code</h3><p>Pinned Git commits bind the exact executable artifact.</p></article>
+        <article><div class="integration-icon crossref">CR</div><h3>Publisher registry</h3><p>Crossref binds exact DOI metadata before signing.</p></article>
+        <article><div class="integration-icon datacite">DC</div><h3>Research objects</h3><p>DataCite extends DOI binding to datasets and software.</p></article>
+      </div>
+    </section>
+
+    <section class="registry-section" id="runs">
+      <div class="shell">
+        <div class="registry-head">
+          <div><div class="eyebrow">04 / PUBLIC EVIDENCE REGISTRY</div><h2>EVERY ATTEMPT<br>STAYS INSPECTABLE.</h2></div>
+          <a class="button ghost" href="./verify.html">START VERIFICATION ↗</a>
+        </div>
+        <div id="jobs" class="run-list"><div class="loading">QUERYING PUBLIC RECORDS…</div></div>
+      </div>
+    </section>
+
+    <section class="shell final-cta">
+      <div class="cta-grid-bg"></div>
+      <div><span class="eyebrow">READY / AX</span><h2>BRING THE PAPER.<br>RUN THE CLAIM.</h2></div>
+      <div><p>Start with a versioned arXiv paper and public Git repository. AgnXiv executes only what it can bind safely—and abstains everywhere else.</p><a class="button primary" href="./verify.html">OPEN VERIFIER ↗</a></div>
+    </section>
+  </main>
+
+  <footer><div class="shell footer-inner">
+    <a class="brand brand-lockup" href="./"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-stack"><strong>agnXiv</strong><small>Kernellum Labs</small></span></a>
+    <span class="pixel footer-signal">EVIDENCE / EXECUTION / PROVENANCE</span>
+    <div class="footer-links"><a href="https://github.com/sushxnthd/agnXiv">GitHub</a><a href="https://github.com/sushxnthd/agnXiv/releases/tag/v0.1.0">v0.1.0</a></div>
+  </div></footer>
+  <script src="./app.js"></script>
+</body>
+</html>

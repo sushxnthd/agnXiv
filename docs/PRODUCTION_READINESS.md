@@ -1,0 +1,116 @@
+# AgnXiv Production Readiness
+
+Production grade means the system remains scientifically conservative and operationally recoverable under failures. A green demo is not enough.
+
+## Public CLI release gate
+
+- [x] The published `v0.1.0` wheel downloads, matches its release SHA-256, installs in a clean virtual environment, and exposes the CLI.
+- [x] Local sandbox prerequisites are checked before repository download or scientific execution, with machine-readable remediation.
+- [x] One stable CLI command spans pinned public-paper intake, repository/environment resolution, sandboxed execution, evidence bundling, conservative verdict, and JSON audit export.
+- [x] Setup failures produce nonzero exit status and a durable audit record without creating a scientific false pass.
+- [x] The exact-head clean-runner acceptance workflow completes the pinned real external paper/repository case and preserves its audit artifact.
+- [x] The exact-head dependency audit and service-image scan pass with the repaired Python and Debian package floors. See `docs/V020_SERVICE_IMAGE_PAM_ZSTD_RESULT.md`.
+- [x] The downloaded v0.2.0 candidate bundle is independently reconstructable: exact file-set/hash binding, wheel/sdist Python parity, pinned external identities, conservative abstention, and a 192-case zero-false-pass mutation matrix pass. See `docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md`.
+- [x] The persistent release branch has been reconciled with current `main` without discarding either the candidate-bundle evidence or mainline scientific/security gates. Runtime and project versions now agree at 0.2.0, candidate release notes are present, and the fail-closed release contract passes locally. See `docs/V020_MAINLINE_RECONCILIATION_RESULT.md`.
+- [x] Exact-head hosted CI passes after the mainline reconciliation. At branch head `29cfd5797486569c52e54911e1bd6c027bba653f`, all 17 pull-request workflows completed successfully, including all 382 tests, deterministic wheel/sdist parity, external-paper acceptance, scientific validation, security, sandbox, service-image, and release checks.
+- [ ] The hosted release-candidate artifact is bound to the persistent branch head rather than GitHub's synthetic pull-request merge commit. Run `46269173351` was green for branch head `29cfd57` but embedded candidate `4eb7329`; the fail-closed repair is locally validated and requires a fresh exact-head artifact check.
+- [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
+
+The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.
+
+## P0 launch gates
+
+All P0 items must be true before calling the hosted service production-grade.
+
+### Scientific safety
+
+- [x] Reported numeric values do not influence zero-manifest locator selection.
+- [x] Ambiguous locators abstain.
+- [x] Non-zero research execution cannot receive a positive numeric verdict.
+- [x] Host source and external artifacts are mutation-checked.
+- [x] RedBench has a zero-false-pass regression gate.
+- [x] Floating/unreconstructed dependency environments are labeled **CONDITIONAL** evidence rather than silently treated as publication-era equivalence.
+- [x] Multiple claim bundles from one run are preserved.
+- [x] Every auto-planned decisive bundle is cryptographically bound to its exact frozen locator at both verdict and callback boundaries.
+- [x] Hosted callbacks bind the requested arXiv identity, exact manuscript digest, every additional bundle, and frozen locator to one matching scientific claim.
+- [x] Repeated attempts sharing the same evidence cluster are not counted as independent votes.
+- [x] Hosted auto-planned verdicts fail closed unless an Ed25519 authority attestation passes the configured trusted-registry threshold and exact manuscript, repository, claim, metric, and locator binding.
+- [x] Multi-party authority thresholds distinguish key count from explicitly configured trust-domain count; issuer aliases, missing domain metadata, and revoked-domain keys cannot satisfy independent quorum.
+- [x] Every authority signature binds the exact registry snapshot that supplies public keys, revocation state, trust-domain assignments, and quorum thresholds; substituted registry policy causes abstention.
+- [x] Workflow-supplied signed checkpoint history detects same-epoch registry split views across separate gate invocations; history cannot replace the current quorum, and required history fails closed when omitted.
+- [x] The authority gate supports an independently supplied monotonic registry-epoch floor; exact but obsolete registry snapshots below that floor cause abstention.
+- [ ] A durable external checkpoint advances and serves the trusted minimum registry epoch in production; supporting the gate does not establish that the floor is deployed.
+- [x] The gate can authenticate namespace-and-epoch checkpoint objects against a dedicated Ed25519 trust root; deployment and protection of that trust root remain external requirements.
+- [x] Quorum checkpoints can bind the exact canonical authority-registry snapshot digest, preventing same-epoch policy forks from reusing a legitimate floor statement.
+- [x] A recursively linked final checkpoint commitment binds every disclosed predecessor path; endpoint-preserving intermediate policy substitutions cause abstention.
+- [x] Transparency inclusion can require an Ed25519-authenticated root whose log identity, tree size, root digest, and issuance time match the witness and satisfy explicit age and future-skew bounds.
+- [x] A fresh signed transparency root must prove RFC 6962-style append-only consistency with an authenticated prior checkpoint; rewritten prefixes, non-advancing trees, missing proofs, and endpoint mismatches fail closed.
+- [x] Authenticated cross-client gossip detects equal-size split views and requires valid pairwise consistency proofs for unequal-size views; missing cross-view evidence causes abstention.
+- [x] Strict gossip authorization can require distinct authenticated administrative-domain bindings from the trusted observer registry; observer-ID Sybils, canonical domain aliases, and unscoped legacy observers cannot satisfy a two-domain quorum.
+- [x] Strict gossip binds the observer/domain quorum to the exact signed checkpoint being evaluated; fresh agreement on an older checkpoint cannot authorize an unseen current fork during a partition.
+- [x] Strict gossip can bind the complete trusted observer-key, status, and administrative-domain registry to a protected canonical digest; substituted observer registries fail closed before satisfying a quorum.
+- [x] Strict gossip can bind the observer registry to a normalized deployment namespace and monotonic epoch, rejecting stale, cross-namespace, and floorless registry commitments.
+- [ ] The expected observer-registry digest is provisioned through protected production configuration with independently governed change control; implementing the comparison does not establish that deployment trust boundary.
+- [ ] Independent gossip observers and their protected signing keys are deployed across separate administrative domains; the implemented gate alone does not establish global monitor coverage.
+- [ ] A real reviewer registry, independent key custody and revocation, reviewer-selection policy, and multi-party governance are deployed and externally audited; cryptographic registration does not establish scientific correctness.
+- [x] Held-out false-pass validation includes 308 distinct external paper-level negative-control clusters with zero false passes and a one-sided 95% upper bound of 0.9679% (`research/results/external-false-pass-v1-2026-10-19.md`).
+- [x] Central-claim routing was validated on 86 disjoint held-out papers from two external metadata sources. Aggregate Recall@3 is 98.84% and Recall@5 is 100% against frozen author-metadata gold (`research/results/centrality-production-v1-2026-10-19.md`).
+- [x] Historical environment recovery exceeded its frozen threshold on a fresh disjoint SciCoQA slice: dependency-source classification 30/31 = 96.77% and dependency-only environment construction 7/8 = 87.5% (`research/results/historical-environment-v1-2026-10-19.md`).
+
+### Execution security
+
+- [x] Research execution is separated from the control plane.
+- [x] Research containers run non-root with private IPC, without network, added Linux capabilities, or write access to host evidence.
+- [x] GitHub credentials are not persisted into research execution.
+- [x] Worker callbacks require GitHub Actions OIDC.
+- [x] Returned Git commit must match the control-plane pinned commit.
+- [x] Dependency installers do not receive the research source tree.
+- [x] Hosted research execution has a dedicated outer VM boundary: each execution job runs on a fresh GitHub-hosted VM, while untrusted code runs in a no-network, non-root, read-only Docker sandbox. The execution job is regression-tested to have no OIDC token access or AgnXiv service credentials (`.github/workflows/sandbox-boundary.yml`).
+- [x] Continuous Python dependency vulnerability scanning with a blocking `pip-audit` gate and CycloneDX SBOM output.
+- [x] Static security analysis gates cover Python source with Bandit and GitHub Actions with zizmor.
+- [x] Container/OS package vulnerability scanning blocks HIGH/CRITICAL findings in the hosted service image.
+- [x] Threat-model review and external automated security analysis are release gates: Bandit, zizmor, Trivy, pip-audit/SBOM, and GitHub CodeQL security-extended queries (`docs/SECURITY_REVIEW.md`).
+- [ ] Independent human penetration/security review before accepting private artifacts or expanding beyond the public-beta risk envelope.
+
+### Control-plane reliability
+
+- [x] PostgreSQL is required for production readiness.
+- [x] High-entropy API keys are required for readiness.
+- [x] HTTPS public URL and HTTPS OIDC audience are required.
+- [x] Signing key must be configured and cryptographically parseable.
+- [x] Stale jobs are failed automatically so lost callbacks cannot permanently consume quota.
+- [x] Active-job and hourly quotas exist.
+- [x] Liveness and strict readiness endpoints exist.
+- [x] Capability metadata endpoint exposes the supported API contract without secrets.
+- [x] Idempotency keys for job creation, with database uniqueness and conflicting-request rejection.
+- [x] Authenticated operator job metrics and request correlation IDs.
+- [x] Authenticated operational SLO evaluation (`/v1/ops/status`) checks database reachability, transparency-chain integrity, active-job age/capacity, and stale-callback error budget; `.github/workflows/ops-slo-monitor.yml` runs the contract in CI and can poll production every 15 minutes when `AGNXIV_PRODUCTION_URL` and `AGNXIV_MONITOR_API_KEY` are configured.
+- [x] Backup/restore drill for PostgreSQL runs in CI and weekly, verifies restored job data and transparency-chain integrity, and confirms append-only database guards survive restoration.
+- [x] Key rotation procedure and issuer-key rollover metadata, including active/retired/revoked Ed25519 key discovery and fail-closed keyring validation (see `docs/KEY_ROTATION.md`).
+- [x] Multi-region recovery strategy is documented and an independent-instance failover drill runs in CI/weekly: region A is backed up, restored into an independent region B PostgreSQL server, region A is stopped, and region B must retain all jobs plus a valid transparency chain (`docs/DISASTER_RECOVERY.md`, `.github/workflows/cross-region-recovery-drill.yml`).
+
+### Evidence durability
+
+- [x] Git commit, manuscript, artifacts, runtime identity, output digests, and locator are recorded.
+- [x] Verification statements can be signed with DSSE/Ed25519.
+- [x] Living Attempt → Record → Challenge model exists.
+- [x] Independence-aware claim aggregation exists with regression coverage.
+- [x] Append-only database-backed transparency log independent of GitHub issue availability, with deterministic result commitments, hash chaining, public read endpoints, and database mutation guards.
+- [x] Completed verification evidence is archived transactionally in an append-only, content-addressed PostgreSQL evidence capsule with a minimum ten-year retention deadline, public commitment endpoint, authenticated full-capsule retrieval, and digest-preserving backup/restore plus cross-region failover tests (`docs/EVIDENCE_RETENTION.md`).
+- [x] DOI/publication identity can be bound before execution through exact-match Crossref resolution with DataCite fallback; the normalized DOI, registry metadata, and SHA-256 of the canonical registry record are injected into each verification bundle before in-toto/DSSE signing and retained in the durable evidence capsule (`docs/PUBLICATION_REGISTRY.md`).
+
+## Evidence grades
+
+Raw verifier verdicts and scientific evidence strength are deliberately separate.
+
+**STRONG** means a decided numeric result used an explicit locator, clean execution, immutable evidence, and a base-only/locked/version/hash-pinned dependency environment.
+
+**CONDITIONAL** means the numeric comparison executed cleanly with an explicit locator, but the reconstructed dependency environment is not strong enough to claim publication-era equivalence.
+
+**INCONCLUSIVE** covers missing execution integrity, ambiguous/fallback observation semantics, or no decided numeric verdict.
+
+A CONDITIONAL CONTRADICTED result is therefore a measured divergence in the executed reconstructed environment, not a strong paper-level falsification claim.
+
+## Release rule
+
+Do not replace a failed P0 safety gate with a looser threshold merely to improve verification coverage. Production coverage is subordinate to selective correctness.
