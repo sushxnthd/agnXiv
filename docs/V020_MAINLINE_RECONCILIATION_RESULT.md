@@ -64,6 +64,22 @@ not skipped or relabelled as passing.  Exact-head hosted validation must run
 the complete suite, including deterministic sdist/wheel reconstruction,
 before the reconciliation gate is closed.
 
+## Hosted falsification and repair
+
+Exact-head release workflow run `46237264267` falsified the assumption that
+the generic release path used the same frozen build backend as the candidate
+and test workflows. Its release contract and Ruff checks passed, and pytest
+reported 381 passes before the remaining artifact-parity test attempted an
+isolated rebuild. That rebuild refused to proceed because `pyproject.toml`
+requires `hatchling==1.33.0` while `.github/workflows/release.yml` installed
+the stale `hatchling==1.27.0` pin.
+
+The generic release workflow now installs the exact backend required by the
+project and independently frozen by the artifact-parity protocol:
+`build==1.3.0` with `hatchling==1.33.0`. The failed run remains negative
+evidence; this repair is not considered validated until a new exact-head
+hosted release run completes the full test and reproducible-build sequence.
+
 ## Claim boundary
 
 This reconciliation removes a branch-integration blocker and strengthens the
