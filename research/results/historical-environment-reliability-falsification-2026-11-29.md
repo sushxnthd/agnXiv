@@ -1,9 +1,12 @@
 # Historical environment gate reliability falsification — 2026-11-29
 
-**Status:** preserved negative result; repair pending exact-head hosted validation  
+**Status:** negative result preserved; bounded repair independently validated  
 **Failed CI run:** `46254312181`  
 **Failed commit:** `dbe0bdf1aeca76db606b9ea7e83f0c89485a6fea`  
-**Artifact SHA-256:** `9b27de0803ef6254ebaefec9b6dfd6cc0920fbe1048ae8173740f43ad3529c9a`
+**Failed artifact SHA-256:** `9b27de0803ef6254ebaefec9b6dfd6cc0920fbe1048ae8173740f43ad3529c9a`  
+**Repair commit:** `aaa58176cbee6692e81466dd651f05a26cc39f16`  
+**Passing CI run:** `46264095869`  
+**Passing artifact SHA-256:** `5db20e71c5ce2524a4ac7a74158e2027746ab20e70fdfe37d691459f594122d3`
 
 ## Result
 
@@ -33,7 +36,7 @@ The held-out repositories, ordering seed, exclusions, classification
 threshold, and 6/8 construction threshold remain unchanged. The repair:
 
 1. binds every approved Python runtime to the manifest digest recorded by the
-   original passing run, eliminating mutable-tag drift; and
+   original passing run, eliminating mutable-tag drift;
 2. fixes a double-escaped Python-version regex that silently ignored explicit
    README runtime requirements; and
 3. raises the per-environment construction budget from 180 to 600 seconds so
@@ -41,8 +44,27 @@ threshold, and 6/8 construction threshold remain unchanged. The repair:
 
 The repaired report schema records the complete runtime manifest and timeout.
 This rerun is a reliability regression check on a now-observed slice, not a
-new prospective scientific holdout. A passing rerun may restore the release
-gate, but cannot be presented as new independent validation.
+new prospective scientific holdout.
+
+## Independent hosted result
+
+At the exact repair commit, all 17 hosted workflows passed. Scientific
+validation run `46264095869` reproduced the original bounded result under
+schema `agnxiv.historical-environment-validation/2`:
+
+| Metric | Repaired result | Unchanged gate |
+| --- | ---: | ---: |
+| Dependency-source cases | 31 | >= 20 |
+| Classification accuracy | 30/31 = 96.77% | >= 95% |
+| Dependency-only builds | 7/8 = 87.5% | >= 75% |
+| Runtime manifest | seven digest-bound images | all immutable |
+| Per-build timeout | 600 seconds | recorded |
+| Gate | PASS | PASS |
+
+The two time-limited regressions again succeeded on the digest-bound Python
+3.9 runtime. The persistent `eeg-wgan` incompatibility remains preserved as
+the single bounded negative case. This restores the release gate's operational
+status; it does not create a new independent scientific holdout.
 
 ## Remaining limitation
 
