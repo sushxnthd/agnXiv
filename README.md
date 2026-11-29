@@ -8,6 +8,8 @@ The core contract is deliberately narrower than peer review:
 
 AgnXiv does **not** certify that a paper is universally true, novel, important, or publishable. It certifies specific computational claims under explicit evidence and policies.
 
+**[Portfolio case study](https://sushxnthd.github.io/portfolio/work/agnxiv/)** — compact proof layer for the public verifier, release artifacts, production gates, and current limitations.
+
 ## Public product
 
 AgnXiv's public beta is a standalone GitHub Pages product:
@@ -73,6 +75,9 @@ AgnXiv currently supports:
 - adversarial false-pass benchmarks;
 - in-toto Statement v1 output;
 - DSSE + Ed25519 signing and offline signature verification;
+- append-only, content-addressed evidence capsules with a minimum ten-year retention policy;
+- public evidence commitments plus authenticated full-capsule retrieval;
+- DOI publisher/research-object binding through Crossref with DataCite fallback;
 - declarative versioned verification manifests.
 
 ## Verdicts
@@ -174,6 +179,7 @@ The signed in-toto statement can bind:
 - stdout/stderr digests;
 - verification policy;
 - observation method and locator;
+- normalized DOI and hashed Crossref/DataCite registry binding when supplied;
 - final verdict.
 
 ## Verification levels

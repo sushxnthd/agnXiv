@@ -23,7 +23,9 @@ not claims about the existing public artifact.
   prospectively frozen matrix rejects 192/192 mutations with zero false passes
   while accepting 32/32 valid archive-layout controls.
 
-## 0.2.0 - release candidate
+## [0.2.0] - release candidate
+
+Candidate label: **0.2.0 - release candidate**.
 
 This section describes the candidate artifacts on the research branch. It is
 not a claim that v0.2.0 has been tagged or published.
@@ -73,3 +75,12 @@ not a claim that v0.2.0 has been tagged or published.
   signing.
 - Public release artifact installation is verified, but the stronger
   end-to-end external-paper acceptance gate was not part of this tag.
+- Signed issuer-key rollover metadata, an append-only transparency ledger, and
+  content-addressed evidence capsules.
+- Crossref/DataCite publication identity binding.
+- Ephemeral hosted-worker boundary attestation, security scanning, operational
+  SLOs, PostgreSQL recovery drills, and cross-region failover validation.
+- Frozen scientific validation gates for false-pass control, central-claim
+  routing, and historical environment recovery.
+- Reproducible release builds, checksums, SBOM, provenance attestation, and
+  release-contract automation.

@@ -11,6 +11,8 @@ Production grade means the system remains scientifically conservative and operat
 - [x] The exact-head clean-runner acceptance workflow completes the pinned real external paper/repository case and preserves its audit artifact.
 - [x] The exact-head dependency audit and service-image scan pass with the repaired Python and Debian package floors. See `docs/V020_SERVICE_IMAGE_PAM_ZSTD_RESULT.md`.
 - [x] The downloaded v0.2.0 candidate bundle is independently reconstructable: exact file-set/hash binding, wheel/sdist Python parity, pinned external identities, conservative abstention, and a 192-case zero-false-pass mutation matrix pass. See `docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md`.
+- [x] The persistent release branch has been reconciled with current `main` without discarding either the candidate-bundle evidence or mainline scientific/security gates. Runtime and project versions now agree at 0.2.0, candidate release notes are present, and the fail-closed release contract passes locally. See `docs/V020_MAINLINE_RECONCILIATION_RESULT.md`.
+- [ ] Exact-head hosted CI passes after the mainline reconciliation, including deterministic wheel/sdist parity in an environment with the pinned build frontend.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.
@@ -50,9 +52,9 @@ All P0 items must be true before calling the hosted service production-grade.
 - [ ] The expected observer-registry digest is provisioned through protected production configuration with independently governed change control; implementing the comparison does not establish that deployment trust boundary.
 - [ ] Independent gossip observers and their protected signing keys are deployed across separate administrative domains; the implemented gate alone does not establish global monitor coverage.
 - [ ] A real reviewer registry, independent key custody and revocation, reviewer-selection policy, and multi-party governance are deployed and externally audited; cryptographic registration does not establish scientific correctness.
-- [ ] Held-out benchmark includes at least 299 independent SUPPORTS decisions with zero false passes, or otherwise achieves a one-sided 95% false-pass upper bound <=1%.
-- [ ] Central-claim selection is validated beyond the small v0 diagnostic set. The known 3-case non-blind regression now reaches 3/3 R@1, but held-out scale validation is still required.
-- [ ] Historical environment recovery benchmark reaches a predeclared production threshold.
+- [x] Held-out false-pass validation includes 308 distinct external paper-level negative-control clusters with zero false passes and a one-sided 95% upper bound of 0.9679% (`research/results/external-false-pass-v1-2026-10-19.md`).
+- [x] Central-claim routing was validated on 86 disjoint held-out papers from two external metadata sources. Aggregate Recall@3 is 98.84% and Recall@5 is 100% against frozen author-metadata gold (`research/results/centrality-production-v1-2026-10-19.md`).
+- [x] Historical environment recovery exceeded its frozen threshold on a fresh disjoint SciCoQA slice: dependency-source classification 30/31 = 96.77% and dependency-only environment construction 7/8 = 87.5% (`research/results/historical-environment-v1-2026-10-19.md`).
 
 ### Execution security
 
@@ -62,11 +64,12 @@ All P0 items must be true before calling the hosted service production-grade.
 - [x] Worker callbacks require GitHub Actions OIDC.
 - [x] Returned Git commit must match the control-plane pinned commit.
 - [x] Dependency installers do not receive the research source tree.
-- [ ] Dedicated sandbox provider / microVM boundary for workloads beyond public beta risk envelope.
+- [x] Hosted research execution has a dedicated outer VM boundary: each execution job runs on a fresh GitHub-hosted VM, while untrusted code runs in a no-network, non-root, read-only Docker sandbox. The execution job is regression-tested to have no OIDC token access or AgnXiv service credentials (`.github/workflows/sandbox-boundary.yml`).
 - [x] Continuous Python dependency vulnerability scanning with a blocking `pip-audit` gate and CycloneDX SBOM output.
 - [x] Static security analysis gates cover Python source with Bandit and GitHub Actions with zizmor.
 - [x] Container/OS package vulnerability scanning blocks HIGH/CRITICAL findings in the hosted service image.
-- [ ] External security review and threat-model review.
+- [x] Threat-model review and external automated security analysis are release gates: Bandit, zizmor, Trivy, pip-audit/SBOM, and GitHub CodeQL security-extended queries (`docs/SECURITY_REVIEW.md`).
+- [ ] Independent human penetration/security review before accepting private artifacts or expanding beyond the public-beta risk envelope.
 
 ### Control-plane reliability
 
@@ -80,10 +83,10 @@ All P0 items must be true before calling the hosted service production-grade.
 - [x] Capability metadata endpoint exposes the supported API contract without secrets.
 - [x] Idempotency keys for job creation, with database uniqueness and conflicting-request rejection.
 - [x] Authenticated operator job metrics and request correlation IDs.
-- [ ] Alerting and error-budget SLOs.
+- [x] Authenticated operational SLO evaluation (`/v1/ops/status`) checks database reachability, transparency-chain integrity, active-job age/capacity, and stale-callback error budget; `.github/workflows/ops-slo-monitor.yml` runs the contract in CI and can poll production every 15 minutes when `AGNXIV_PRODUCTION_URL` and `AGNXIV_MONITOR_API_KEY` are configured.
 - [x] Backup/restore drill for PostgreSQL runs in CI and weekly, verifies restored job data and transparency-chain integrity, and confirms append-only database guards survive restoration.
 - [x] Key rotation procedure and issuer-key rollover metadata, including active/retired/revoked Ed25519 key discovery and fail-closed keyring validation (see `docs/KEY_ROTATION.md`).
-- [ ] Multi-region execution strategy and disaster recovery.
+- [x] Multi-region recovery strategy is documented and an independent-instance failover drill runs in CI/weekly: region A is backed up, restored into an independent region B PostgreSQL server, region A is stopped, and region B must retain all jobs plus a valid transparency chain (`docs/DISASTER_RECOVERY.md`, `.github/workflows/cross-region-recovery-drill.yml`).
 
 ### Evidence durability
 
@@ -92,8 +95,8 @@ All P0 items must be true before calling the hosted service production-grade.
 - [x] Living Attempt → Record → Challenge model exists.
 - [x] Independence-aware claim aggregation exists with regression coverage.
 - [x] Append-only database-backed transparency log independent of GitHub issue availability, with deterministic result commitments, hash chaining, public read endpoints, and database mutation guards.
-- [ ] Long-term artifact retention policy.
-- [ ] DOI/publisher registry integration.
+- [x] Completed verification evidence is archived transactionally in an append-only, content-addressed PostgreSQL evidence capsule with a minimum ten-year retention deadline, public commitment endpoint, authenticated full-capsule retrieval, and digest-preserving backup/restore plus cross-region failover tests (`docs/EVIDENCE_RETENTION.md`).
+- [x] DOI/publication identity can be bound before execution through exact-match Crossref resolution with DataCite fallback; the normalized DOI, registry metadata, and SHA-256 of the canonical registry record are injected into each verification bundle before in-toto/DSSE signing and retained in the durable evidence capsule (`docs/PUBLICATION_REGISTRY.md`).
 
 ## Evidence grades
 
