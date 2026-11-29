@@ -80,6 +80,15 @@ project and independently frozen by the artifact-parity protocol:
 evidence; this repair is not considered validated until a new exact-head
 hosted release run completes the full test and reproducible-build sequence.
 
+Exact-head release workflow run `46254088416` confirmed the backend repair:
+the complete release-critical quality suite passed, including 382/382 tests
+and the isolated artifact-parity rebuild. Both reproducible build passes then
+succeeded, but the next validator exposed a second stale tool pin:
+`twine==6.1.0` rejected the backend's standards-compliant Metadata 2.5 output.
+Twine's upstream changelog records Metadata 2.5 support in 7.0.0, so the
+validator is now frozen at `twine==7.0.0`. This second failed run is also
+preserved as negative evidence and requires another exact-head validation.
+
 ## Claim boundary
 
 This reconciliation removes a branch-integration blocker and strengthens the
