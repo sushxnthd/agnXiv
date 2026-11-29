@@ -10,8 +10,9 @@ not claims about the existing public artifact.
 
 - The service image now upgrades and fail-closed version-checks all four
   Linux-PAM binary packages and `libzstd1`, preserving the blocking Trivy
-  policy while repairing the five fixed HIGH findings observed in exact-head
-  service-image run 46180751259.
+  policy while repairing the five fixed HIGH findings observed in service-image
+  run 46180751259. Exact-head run 46212499292 passed with zero findings and
+  completed both health and fail-closed readiness smoke tests.
 
 ## 0.2.0 - release candidate
 

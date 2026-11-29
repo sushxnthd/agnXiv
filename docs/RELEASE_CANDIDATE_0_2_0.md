@@ -23,3 +23,16 @@ A passing candidate is necessary but not sufficient for release. It does not
 authorize merging PR #50, creating a tag, publishing to PyPI, claiming a hosted
 deployment, or broadening scientific coverage. Those remain explicit human
 review and release decisions.
+
+## Exact-head evidence
+
+Run `46212499344` passed at commit
+`f8e3e43d733972296bdd85b500c79e77eab33022`. Its downloaded candidate archive
+matched GitHub's SHA-256
+`b4e0c23763a9efd1b6174d4e6e0abba52b5953cf66e104efdf33beee74769d68`.
+The commit-bound manifest records a clean wheel install, dependency consistency,
+ready sandbox prerequisites, source-to-wheel byte identity, a completed pinned
+external-paper workflow, and conservative `UNABLE_TO_VERIFY` with no false
+pass. The exact-head service-image, security-audit, production-gate, test, and
+external-benchmark workflows also passed. See
+`docs/V020_SERVICE_IMAGE_PAM_ZSTD_RESULT.md` for bounded evidence and hashes.
