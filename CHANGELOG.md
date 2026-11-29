@@ -6,7 +6,12 @@ not claims about the existing public artifact.
 
 ## Unreleased
 
-No changes yet.
+### Security
+
+- The service image now upgrades and fail-closed version-checks all four
+  Linux-PAM binary packages and `libzstd1`, preserving the blocking Trivy
+  policy while repairing the five fixed HIGH findings observed in exact-head
+  service-image run 46180751259.
 
 ## 0.2.0 - release candidate
 
