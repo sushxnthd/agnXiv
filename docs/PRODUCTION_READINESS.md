@@ -21,6 +21,10 @@ Production grade means the system remains scientifically conservative and operat
   closed asset set, and clean-installs the downloaded wheel before publication.
   Primary and zero-import 168-case evaluations each produced zero false passes
   and zero false rejects. See `docs/V020_MAINLINE_DRAFT_FIRST_PUBLICATION_RESULT.md`.
+- [ ] The newly disclosed fixed HIGH `CVE-2026-85091` is absent from the exact
+  hosted image after enforcing `zlib1g>=1:1.2.13.dfsg-1+deb12u1`; local static
+  gates are repaired, but hosted scan evidence remains required. See
+  `docs/V020_SERVICE_IMAGE_ZLIB_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.

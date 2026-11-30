@@ -8,6 +8,11 @@ not claims about the existing public artifact.
 
 ### Security
 
+- The digest-pinned service image now upgrades and fail-closed version-checks
+  `zlib1g>=1:1.2.13.dfsg-1+deb12u1`, preserving the blocking Trivy policy for
+  the fixed HIGH `CVE-2026-85091` reported by exact-head service-image and
+  release workflows.
+
 - The service image now upgrades and fail-closed version-checks all four
   Linux-PAM binary packages and `libzstd1`, preserving the blocking Trivy
   policy while repairing the five fixed HIGH findings observed in service-image

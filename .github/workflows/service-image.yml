@@ -26,7 +26,7 @@ jobs:
             -W -f='${Package}=${Version}\n' \
             apt libapt-pkg6.0 openssl libssl3 \
             libpam-modules libpam-modules-bin libpam-runtime libpam0g \
-            libzstd1
+            libzstd1 zlib1g
 
       - name: Scan hosted image for high-severity vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
