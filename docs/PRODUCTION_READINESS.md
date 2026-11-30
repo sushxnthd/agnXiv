@@ -12,8 +12,15 @@ Production grade means the system remains scientifically conservative and operat
 - [x] The exact-head dependency audit and service-image scan pass with the repaired Python and Debian package floors. See `docs/V020_SERVICE_IMAGE_PAM_ZSTD_RESULT.md`.
 - [x] The downloaded v0.2.0 candidate bundle is independently reconstructable: exact file-set/hash binding, wheel/sdist Python parity, pinned external identities, conservative abstention, and a 192-case zero-false-pass mutation matrix pass. See `docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md`.
 - [x] The persistent release branch has been reconciled with current `main` without discarding either the candidate-bundle evidence or mainline scientific/security gates. Runtime and project versions now agree at 0.2.0, candidate release notes are present, and the fail-closed release contract passes locally. See `docs/V020_MAINLINE_RECONCILIATION_RESULT.md`.
-- [x] Exact-head hosted CI passes after the mainline reconciliation. At branch head `29cfd5797486569c52e54911e1bd6c027bba653f`, all 17 pull-request workflows completed successfully, including all 382 tests, deterministic wheel/sdist parity, external-paper acceptance, scientific validation, security, sandbox, service-image, and release checks.
-- [ ] The hosted release-candidate artifact is bound to the persistent branch head rather than GitHub's synthetic pull-request merge commit. Run `46269173351` was green for branch head `29cfd57` but embedded candidate `4eb7329`; the fail-closed repair is locally validated and requires a fresh exact-head artifact check.
+- [x] The hosted release-candidate artifact is bound to the persistent branch
+  head rather than GitHub's synthetic pull-request merge commit. Branch head
+  `75922cef568d00ac2e3a1413a3b6a46a1e562123` passed all 17 hosted workflows;
+  the candidate bundle and independent review evidence bind that exact commit.
+- [x] The actual post-merge mainline path is protected and draft-first: it can
+  repair only a same-commit draft, re-downloads and independently verifies the
+  closed asset set, and clean-installs the downloaded wheel before publication.
+  Primary and zero-import 168-case evaluations each produced zero false passes
+  and zero false rejects. See `docs/V020_MAINLINE_DRAFT_FIRST_PUBLICATION_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.

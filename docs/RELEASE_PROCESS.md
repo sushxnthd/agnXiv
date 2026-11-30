@@ -17,16 +17,23 @@ AgnXiv releases are generated only from `main` by
    generation, and release contract must pass.
 6. Release artifacts receive SHA-256 checksums and GitHub build-provenance
    attestations.
-7. The workflow creates an annotated `v<version>` Git tag and a GitHub Release.
-8. If a release for the current version already exists, subsequent mainline
+7. Publication runs behind the protected `agnxiv-release` environment. The
+   workflow creates or repairs a same-commit draft release, re-downloads every
+   asset through GitHub's release API, verifies the closed asset set,
+   checksums, manifest and release gates, then clean-installs the downloaded
+   wheel before making the release public.
+8. A failed same-commit draft is recoverable on the next run. A tag-only state,
+   wrong-target draft, or already-public release is never overwritten.
+9. If a release for the current version already exists, subsequent mainline
    commits do not create another release. A new release requires an explicit
    version bump and matching changelog/release notes.
 
 ## Version changes
 
 Version bumps should be isolated and reviewed. Do not reuse or move an existing
-release tag. Do not overwrite release assets. If a tag exists without a GitHub
-Release, the workflow fails closed rather than guessing how to recover.
+release tag. A same-commit draft may be repaired and fully reverified. If a tag
+exists without a GitHub Release, or a draft targets another commit, the
+workflow fails closed rather than guessing how to recover.
 
 ## Main branch policy
 

@@ -51,6 +51,31 @@ def workflow_failures() -> list[str]:
     return failures
 
 
+def publication_gate_failures() -> list[str]:
+    workflow = ROOT / ".github/workflows/release.yml"
+    verifier = ROOT / "scripts/verify_mainline_release_publication.py"
+    if not workflow.is_file():
+        return ["mainline release workflow is missing"]
+    if not verifier.is_file():
+        return ["mainline release publication verifier is missing"]
+    text = workflow.read_text(encoding="utf-8")
+    required = {
+        "protected publication environment": "environment: agnxiv-release",
+        "draft release creation": "--draft --verify-tag",
+        "draft repair upload": 'gh release upload "$TAG" --clobber',
+        "release asset API inventory": 'releases/${release_id}/assets',
+        "release asset API download": 'releases/assets/${asset_id}',
+        "downloaded asset verifier": "verify_mainline_release_publication.py assets",
+        "downloaded wheel smoke test": "agnxiv-mainline-download-venv/bin/agnxiv --help",
+        "final draft publication": 'gh release edit "$TAG" --draft=false',
+    }
+    return [
+        f"mainline release workflow lacks {label}"
+        for label, fragment in required.items()
+        if fragment not in text
+    ]
+
+
 def release_contract_failures() -> list[str]:
     failures: list[str] = []
     pyproject_version = project_version()
@@ -82,6 +107,7 @@ def release_contract_failures() -> list[str]:
         failures.append("Dockerfile.service base image is not digest-pinned")
 
     failures.extend(workflow_failures())
+    failures.extend(publication_gate_failures())
     return failures
 
 

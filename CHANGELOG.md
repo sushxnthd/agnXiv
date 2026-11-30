@@ -16,6 +16,13 @@ not claims about the existing public artifact.
 
 ### Release verification
 
+- The real post-merge release path is now protected, draft-first, recoverable,
+  and fail-closed. It re-downloads the closed GitHub release-asset set,
+  verifies metadata, checksums, manifest identity and release gates, then
+  clean-installs the downloaded wheel before making the release public. Two
+  independent 168-case evaluations reject all 160 adversarial states and
+  accept all 8 controls.
+
 - The release-candidate workflow now selects the persistent PR head rather
   than GitHub's synthetic merge commit, checks out that exact identity, and
   fails closed if the checkout, manifest, parity report, or reviewer bundle
@@ -67,9 +74,10 @@ not a claim that v0.2.0 has been tagged or published.
   exercised the wheel against the pinned external-paper example.
 - PR #50 remains draft and unmerged; no automatic merge is authorized.
 - Public release requires independent review and a manual `publish-v0.2.0`
-  dispatch naming the exact current candidate commit. The workflow creates a
-  draft, re-downloads and hash-checks every asset, clean-installs the downloaded
-  wheel, and only then publishes the release.
+  decision. After an authorized merge, the default-branch workflow runs behind
+  the protected release environment, creates or repairs a draft, re-downloads
+  and hash-checks every asset, clean-installs the downloaded wheel, and only
+  then publishes the release.
 - Docker remains an explicit prerequisite for local sandboxed execution.
 
 ## 0.1.0 - 2026-10-19

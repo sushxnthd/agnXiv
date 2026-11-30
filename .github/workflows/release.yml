@@ -13,6 +13,8 @@ on:
       - "CHANGELOG.md"
       - "docs/releases/**"
       - "scripts/check_release_contract.py"
+      - "scripts/verify_mainline_release_publication.py"
+      - "tests/test_mainline_release_publication.py"
       - ".github/workflows/release.yml"
   workflow_dispatch:
 
@@ -87,8 +89,19 @@ jobs:
           fi
 
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo "validate_release=false" >> "$GITHUB_OUTPUT"
-            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            draft="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.draft')"
+            target="$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq '.sha')"
+            if [ "$draft" != "true" ]; then
+              echo "validate_release=false" >> "$GITHUB_OUTPUT"
+              echo "should_publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$target" != "$GITHUB_SHA" ]; then
+              echo "::error::Draft release $tag targets another commit."
+              exit 1
+            fi
+            echo "validate_release=true" >> "$GITHUB_OUTPUT"
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -297,6 +310,7 @@ jobs:
       id-token: write
     needs: [plan, build]
     if: needs.plan.outputs.should_publish == 'true'
+    environment: agnxiv-release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -322,14 +336,20 @@ jobs:
             echo "::error::main advanced after release validation; refusing stale publication."
             exit 1
           fi
+          release_state="absent"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::Release $TAG appeared during this run."
+            draft="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.draft')"
+            target="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq '.sha')"
+            if [ "$draft" != "true" ] || [ "$target" != "$GITHUB_SHA" ]; then
+              echo "::error::Existing release is public or targets another commit."
+              exit 1
+            fi
+            release_state="draft"
+          elif gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::Tag-only partial publication state; refusing overwrite."
             exit 1
           fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
-            echo "::error::Tag $TAG appeared during this run."
-            exit 1
-          fi
+          echo "release_state=$release_state" >> "$GITHUB_ENV"
 
       - name: Attest release artifacts
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
@@ -341,10 +361,89 @@ jobs:
             release/SHA256SUMS
 
       - name: Create annotated tag
+        if: env.release_state == 'absent'
         run: |
           tag_object="$(gh api             --method POST             "repos/$GITHUB_REPOSITORY/git/tags"             -f tag="$TAG"             -f message="AgnXiv $TAG"             -f object="$GITHUB_SHA"             -f type="commit"             --jq '.sha')"
           gh api             --method POST             "repos/$GITHUB_REPOSITORY/git/refs"             -f ref="refs/tags/$TAG"             -f sha="$tag_object"             >/dev/null
 
-      - name: Publish GitHub Release
+      - name: Create or repair draft GitHub Release
         run: |
-          gh release create "$TAG"             dist/*             release/agnxiv-service-sbom.json             release/release-manifest.json             release/SHA256SUMS             --verify-tag             --title "AgnXiv $TAG"             --notes-file "$NOTES"
+          assets=(
+            dist/*
+            release/agnxiv-service-sbom.json
+            release/release-manifest.json
+            release/SHA256SUMS
+          )
+          if [ "$release_state" = "draft" ]; then
+            gh release edit "$TAG" --draft --title "agnXiv $TAG" --notes-file "$NOTES"
+            gh release upload "$TAG" --clobber "${assets[@]}"
+          else
+            gh release create "$TAG" "${assets[@]}" --draft --verify-tag \
+              --title "agnXiv $TAG" --notes-file "$NOTES"
+          fi
+
+      - name: Re-download and verify every draft-release asset
+        run: |
+          mkdir -p /tmp/agnxiv-mainline-released-assets
+          release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.id')"
+          gh api "repos/$GITHUB_REPOSITORY/releases/${release_id}/assets" \
+            > /tmp/agnxiv-mainline-release-assets.json
+          while IFS=$'\t' read -r name asset_id; do
+            gh api -H "Accept: application/octet-stream" \
+              "repos/$GITHUB_REPOSITORY/releases/assets/${asset_id}" \
+              > "/tmp/agnxiv-mainline-released-assets/${name}"
+          done < <(python - <<'PY'
+          import json
+          from pathlib import Path
+
+          assets = json.loads(
+              Path("/tmp/agnxiv-mainline-release-assets.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+          seen = set()
+          for asset in sorted(assets, key=lambda item: item["name"]):
+              name = asset.get("name")
+              asset_id = asset.get("id")
+              if (
+                  not isinstance(name, str)
+                  or not name
+                  or name != Path(name).name
+                  or "/" in name
+                  or "\\" in name
+                  or any(ord(character) < 32 for character in name)
+              ):
+                  raise SystemExit("unsafe release asset name")
+              if name in seen:
+                  raise SystemExit("duplicate release asset name")
+              if not isinstance(asset_id, int) or asset_id <= 0:
+                  raise SystemExit("invalid release asset id")
+              seen.add(name)
+              print(f"{name}\t{asset_id}")
+          PY
+          )
+          python scripts/verify_mainline_release_publication.py assets \
+            --candidate "$GITHUB_SHA" \
+            --version "$VERSION" \
+            --tag "$TAG" \
+            --asset-metadata /tmp/agnxiv-mainline-release-assets.json \
+            --download-dir /tmp/agnxiv-mainline-released-assets \
+            > /tmp/agnxiv-mainline-publication-verification.json
+
+      - name: Clean-install and exercise re-downloaded wheel
+        run: |
+          wheel="$(find /tmp/agnxiv-mainline-released-assets \
+            -maxdepth 1 -type f -name 'agnxiv-*.whl' -print -quit)"
+          test -n "$wheel"
+          python -m venv /tmp/agnxiv-mainline-download-venv
+          /tmp/agnxiv-mainline-download-venv/bin/python -m pip install "$wheel[pdf]"
+          /tmp/agnxiv-mainline-download-venv/bin/python -m pip check
+          /tmp/agnxiv-mainline-download-venv/bin/agnxiv --help
+
+      - name: Publish only after downloaded assets pass
+        run: |
+          gh release edit "$TAG" --draft=false
+          draft="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.draft')"
+          target="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq '.sha')"
+          test "$draft" = "false"
+          test "$target" = "$GITHUB_SHA"
