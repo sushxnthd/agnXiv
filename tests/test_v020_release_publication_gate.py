@@ -53,8 +53,8 @@ def test_v020_release_publication_gate_has_zero_false_passes():
 
 
 def test_external_audit_semantic_false_pass_is_rejected(tmp_path):
-    import importlib.util
     import hashlib
+    import importlib.util
 
     script = ROOT / "scripts/verify_v020_release_publication_gate.py"
     spec = importlib.util.spec_from_file_location("publication_gate", script)
