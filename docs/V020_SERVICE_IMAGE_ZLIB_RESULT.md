@@ -43,4 +43,24 @@ without suppressing any new finding.
 
 ## Hosted result
 
-Pending exact-head service-image and release workflows.
+The pull-request workflows associated with branch head
+`52ac37aab7570e4ef51db4c8252e02dc354ed27a` completed successfully on the
+synthetic merge checkout `ca8fafafdfa2d6a15530aacd5f2e3aee890251cd`:
+
+- service-image run `46359132101`, job `141650040218`, succeeded;
+- the image recorded `zlib1g=1:1.2.13.dfsg-1+deb12u1`;
+- the unchanged blocking Trivy gate reported the scanned OS and Python
+  components clean, with no detected security findings;
+- the live container returned HTTP 200 from `/healthz`, and the fail-closed
+  readiness check passed;
+- protected release run `46359132032` completed its plan and build jobs;
+- that release build independently rebuilt the service image, installed the
+  same fixed zlib package, passed the same blocking scan, created five closed
+  release files, and preserved artifact `15349463015` (1,682,000 bytes);
+- publication was skipped, as required for a pull-request event.
+
+All 17 workflows associated with the branch head succeeded. This closes the
+observed zlib release-candidate gate without weakening the scanner. It is
+hosted evidence for the tested pull-request merge state, not a claim that the
+branch was merged, tagged, published, or deployed. The public v0.2.0 release
+still requires explicit review and the protected mainline release path.

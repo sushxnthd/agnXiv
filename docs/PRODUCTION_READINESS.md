@@ -21,9 +21,13 @@ Production grade means the system remains scientifically conservative and operat
   closed asset set, and clean-installs the downloaded wheel before publication.
   Primary and zero-import 168-case evaluations each produced zero false passes
   and zero false rejects. See `docs/V020_MAINLINE_DRAFT_FIRST_PUBLICATION_RESULT.md`.
-- [ ] The newly disclosed fixed HIGH `CVE-2026-85091` is absent from the exact
-  hosted image after enforcing `zlib1g>=1:1.2.13.dfsg-1+deb12u1`; local static
-  gates are repaired, but hosted scan evidence remains required. See
+- [x] The newly disclosed fixed HIGH `CVE-2026-85091` is absent from the hosted
+  pull-request merge-state image after enforcing
+  `zlib1g>=1:1.2.13.dfsg-1+deb12u1`. Service-image run `46359132101` and the
+  protected release build in run `46359132032` both installed the fixed
+  package and passed the unchanged blocking Trivy gate; all 17 workflows
+  associated with branch head `52ac37a` succeeded. This does not establish a
+  merge, tag, publication, or deployment. See
   `docs/V020_SERVICE_IMAGE_ZLIB_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
