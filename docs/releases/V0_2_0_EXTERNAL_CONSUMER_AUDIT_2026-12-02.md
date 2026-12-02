@@ -65,3 +65,22 @@ The raw consumer-audit record is preserved at
 `results/v0_2_0_external_consumer_audit/audit.json`.  No tag, release, merge,
 or deployment was performed.  A rebuilt hosted candidate and exact-head CI
 remain required before human release review.
+
+
+## Hosted repair closure
+
+The rebuilt candidate subsequently completed all 17/17 hosted workflows at
+commit `1d2169442d6546782c7c5dec94e0fd56adc27b7c`.  Independent download of
+artifact `15601877015` produced ZIP SHA-256
+`20d1d03130ac3e1dce2077a4f5b64a78a02fdc92f14067e8a02b02cc14f5baae`,
+exactly matching GitHub's recorded digest.  Its embedded identity bound the
+candidate, checkout, and pull-request head to that commit.
+
+A fresh environment installed the hosted wheel
+(`sha256:f7b7bb9517c70c5c1462bf2eaa022328849a630b9f90127807cf0b944dbcdbf9`)
+and passed `pip check`.  Replays of both external values plus failing
+`at_least` and `at_most` controls all returned `CONTRADICTED` with
+numeric operands and `comparison violated`.  The audit-integrity blocker is
+therefore closed in the hosted artifact, not merely in a local rebuild.
+
+No merge, tag, release, registry publication, or deployment was performed.
