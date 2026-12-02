@@ -21,6 +21,11 @@ EXPECTED_MANIFEST_ARTIFACTS = EXPECTED_RELEASE_ASSETS - {
     "agnxiv-v0.2.0-release-manifest.json"
 }
 CONFIRMATION = "PUBLISH v0.2.0"
+EXTERNAL_REPOSITORY_COMMIT = "2f83d0fa506e7af2b72ca191b65ce42e07c9e185"
+EXTERNAL_ARXIV_ID = "2604.15702v2"
+EXTERNAL_MANUSCRIPT_SHA256 = (
+    "f60c57f5c39453638b82b8eb1317db6b9e92d440ddf4b06eaab0a6f3a08605a7"
+)
 
 
 class GateError(ValueError):
@@ -65,6 +70,78 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def load_object(path: Path, label: str) -> dict:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise GateError(f"{label} is not valid JSON: {error}") from error
+    require(isinstance(value, dict), f"{label} is not an object")
+    return value
+
+
+def authorize_external_audit(external: dict) -> dict:
+    result = external.get("result")
+    require(isinstance(result, dict), "external audit result is missing")
+    bundle = result.get("bundle")
+    require(isinstance(bundle, dict), "external audit bundle is missing")
+    record = bundle.get("record")
+    require(isinstance(record, dict), "external audit record is missing")
+    execution = bundle.get("execution")
+    require(isinstance(execution, dict), "external audit execution is missing")
+    provenance = bundle.get("provenance")
+    require(isinstance(provenance, dict), "external audit provenance is missing")
+    git = provenance.get("git")
+    require(isinstance(git, dict), "external audit Git provenance is missing")
+    identity = result.get("manuscript_identity")
+    require(isinstance(identity, dict), "external manuscript identity is missing")
+    readiness = external.get("readiness")
+    require(isinstance(readiness, dict), "external readiness is missing")
+
+    require(external.get("schema") == "agnxiv.external-run/1", "external schema mismatch")
+    require(external.get("status") == "needs_review", "external status is not conservative")
+    require(external.get("error") is None, "external execution records an error")
+    require(readiness.get("ready") is True, "external execution was not ready")
+    require(identity.get("arxiv_id") == EXTERNAL_ARXIV_ID, "external arXiv mismatch")
+    require(
+        identity.get("sha256") == EXTERNAL_MANUSCRIPT_SHA256
+        and identity.get("expected_sha256") == EXTERNAL_MANUSCRIPT_SHA256
+        and identity.get("identity_verified") is True,
+        "external manuscript identity is not verified",
+    )
+    require(
+        git.get("commit") == EXTERNAL_REPOSITORY_COMMIT and git.get("dirty") is False,
+        "external repository identity mismatch",
+    )
+    require(
+        execution.get("returncode") == 0
+        and execution.get("source_unchanged") is True
+        and execution.get("artifacts_unchanged") is True,
+        "external execution integrity mismatch",
+    )
+    require(
+        bundle.get("observation_method") == "explicit_regex",
+        "external observation method mismatch",
+    )
+    require(
+        bundle.get("provisional_verdict") == "CONTRADICTED",
+        "external provisional verdict mismatch",
+    )
+    require(
+        record.get("verdict") == "UNABLE_TO_VERIFY",
+        "external final verdict is not conservative abstention",
+    )
+    require(
+        record.get("expected") == 0.51 and record.get("observed_mean") == 0.504,
+        "external measured evidence mismatch",
+    )
+    return {
+        "arxiv_id": identity["arxiv_id"],
+        "manuscript_sha256": identity["sha256"],
+        "repository_commit": git["commit"],
+        "final_verdict": record["verdict"],
+    }
+
+
 def authorize_assets(
     *,
     candidate_commit: str,
@@ -92,7 +169,7 @@ def authorize_assets(
         )
 
     manifest_path = download_dir / "agnxiv-v0.2.0-release-manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = load_object(manifest_path, "release manifest")
     require(manifest.get("schema") == "agnxiv.release/1", "manifest schema mismatch")
     require(manifest.get("version") == "0.2.0", "manifest version mismatch")
     require(manifest.get("tag") == tag, "manifest tag mismatch")
@@ -118,8 +195,9 @@ def authorize_assets(
         require(path.stat().st_size == item.get("size"), f"manifest size mismatch: {path.name}")
         require(sha256(path) == item.get("sha256"), f"manifest hash mismatch: {path.name}")
 
-    parity = json.loads(
-        (download_dir / "agnxiv-v0.2.0-artifact-parity.json").read_text(encoding="utf-8")
+    parity = load_object(
+        download_dir / "agnxiv-v0.2.0-artifact-parity.json",
+        "artifact parity report",
     )
     require(parity.get("schema") == "agnxiv.artifact-parity/1", "parity schema mismatch")
     require(parity.get("passed") is True, "artifact parity did not pass")
@@ -135,6 +213,11 @@ def authorize_assets(
         == sha256(download_dir / "agnxiv-0.2.0.tar.gz"),
         "parity report sdist hash mismatch",
     )
+    external = load_object(
+        download_dir / "agnxiv-v0.2.0-external-audit.json",
+        "external audit",
+    )
+    external_summary = authorize_external_audit(external)
 
     return {
         "authorized": True,
@@ -142,6 +225,7 @@ def authorize_assets(
         "tag": tag,
         "release_assets": sorted(EXPECTED_RELEASE_ASSETS),
         "verified_payloads": sorted(EXPECTED_MANIFEST_ARTIFACTS),
+        "external_audit": external_summary,
     }
 
 
@@ -151,8 +235,44 @@ def valid_fixture(root: Path, candidate: str, tag: str) -> tuple[Path, Path, Pat
     payloads = {
         "agnxiv-0.2.0-py3-none-any.whl": b"wheel-payload\n",
         "agnxiv-0.2.0.tar.gz": b"sdist-payload\n",
-        "agnxiv-v0.2.0-external-audit.json": b'{"verdict":"UNABLE_TO_VERIFY"}\n',
     }
+    external = {
+        "schema": "agnxiv.external-run/1",
+        "status": "needs_review",
+        "error": None,
+        "readiness": {"ready": True},
+        "result": {
+            "manuscript_identity": {
+                "arxiv_id": EXTERNAL_ARXIV_ID,
+                "sha256": EXTERNAL_MANUSCRIPT_SHA256,
+                "expected_sha256": EXTERNAL_MANUSCRIPT_SHA256,
+                "identity_verified": True,
+            },
+            "bundle": {
+                "record": {
+                    "verdict": "UNABLE_TO_VERIFY",
+                    "expected": 0.51,
+                    "observed_mean": 0.504,
+                },
+                "execution": {
+                    "returncode": 0,
+                    "source_unchanged": True,
+                    "artifacts_unchanged": True,
+                },
+                "provenance": {
+                    "git": {
+                        "commit": EXTERNAL_REPOSITORY_COMMIT,
+                        "dirty": False,
+                    }
+                },
+                "observation_method": "explicit_regex",
+                "provisional_verdict": "CONTRADICTED",
+            },
+        },
+    }
+    payloads["agnxiv-v0.2.0-external-audit.json"] = (
+        json.dumps(external, sort_keys=True).encode()
+    )
     for name, payload in payloads.items():
         (asset_dir / name).write_bytes(payload)
     parity = {
@@ -244,13 +364,15 @@ def run_asset_matrix() -> dict:
     candidate, tag = "a" * 40, "v0.2.0"
     accepted = false_passes = false_rejects = 0
     total = 0
-    for bits in itertools.product((False, True), repeat=12):
+    for bits in itertools.product((False, True), repeat=14):
         total += 1
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             metadata_path, manifest_path, asset_dir = valid_fixture(root, candidate, tag)
             metadata = json.loads(metadata_path.read_text())
             manifest = json.loads(manifest_path.read_text())
+            external_path = asset_dir / "agnxiv-v0.2.0-external-audit.json"
+            external = json.loads(external_path.read_text())
             if not bits[0]:
                 (asset_dir / "unexpected.bin").write_bytes(b"extra")
                 metadata.append({"name": "unexpected.bin", "state": "uploaded", "size": 5})
@@ -269,11 +391,7 @@ def run_asset_matrix() -> dict:
             if not bits[7]:
                 manifest["artifacts"] = manifest["artifacts"][:-1]
             if not bits[8]:
-                target = asset_dir / "agnxiv-v0.2.0-external-audit.json"
-                target.write_bytes(target.read_bytes() + b"x")
-                for item in metadata:
-                    if item["name"] == target.name:
-                        item["size"] = target.stat().st_size
+                external["status"] = "complete"
             if not bits[9]:
                 manifest["artifacts"][0]["sha256"] = "0" * 64
             parity_path = asset_dir / "agnxiv-v0.2.0-artifact-parity.json"
@@ -282,6 +400,22 @@ def run_asset_matrix() -> dict:
                 parity["commit"] = "b" * 40
             if not bits[11]:
                 parity["checkout_wheel"]["sha256"] = "0" * 64
+            if not bits[12]:
+                external["result"]["bundle"]["record"]["verdict"] = "VERIFIED"
+            if not bits[13]:
+                external["result"]["manuscript_identity"]["arxiv_id"] = "2604.15702v1"
+                external["result"]["bundle"]["provenance"]["git"]["commit"] = "b" * 40
+            external_path.write_text(
+                json.dumps(external, sort_keys=True),
+                encoding="utf-8",
+            )
+            for item in metadata:
+                if item["name"] == external_path.name:
+                    item["size"] = external_path.stat().st_size
+            for item in manifest["artifacts"]:
+                if item["name"] == external_path.name:
+                    item["size"] = external_path.stat().st_size
+                    item["sha256"] = sha256(external_path)
             parity_path.write_text(json.dumps(parity, sort_keys=True), encoding="utf-8")
             for item in manifest["artifacts"]:
                 if item["name"] == parity_path.name:
@@ -383,3 +517,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+

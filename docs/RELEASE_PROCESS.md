@@ -20,8 +20,10 @@ AgnXiv releases are generated only from `main` by
 7. Publication runs behind the protected `agnxiv-release` environment. The
    workflow creates or repairs a same-commit draft release, re-downloads every
    asset through GitHub's release API, verifies the closed asset set,
-   checksums, manifest and release gates, then clean-installs the downloaded
-   wheel before making the release public.
+   checksums, manifest and release gates, independently reconstructs the
+   downloaded external audit's pinned scientific identity, execution integrity,
+   measured evidence, and conservative abstention, then clean-installs the
+   downloaded wheel before making the release public.
 8. A failed same-commit draft is recoverable on the next run. A tag-only state,
    wrong-target draft, or already-public release is never overwritten.
 9. If a release for the current version already exists, subsequent mainline

@@ -29,6 +29,7 @@ Production grade means the system remains scientifically conservative and operat
   associated with branch head `52ac37a` succeeded. This does not establish a
   merge, tag, publication, or deployment. See
   `docs/V020_SERVICE_IMAGE_ZLIB_RESULT.md`.
+- [x] The final draft-release asset gate independently reconstructs the downloaded external paper/repository identity, execution integrity, measured evidence, provisional contradiction, and conservative final abstention. A preserved digest-consistent `VERIFIED` mutation that the parent gate accepted is now rejected; the expanded 16,384-case matrix has zero false passes and zero false rejects. See `docs/V020_RELEASE_PUBLICATION_GATE_ADVERSARIAL_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.
