@@ -1,0 +1,42 @@
+{
+  "archive_sha256": "815b524275e3f92db7e80fbd9b31151818227573aad6b8d3d776f2f5440f93cc",
+  "candidate_commit": "62f1a69cb928b068a5527b54993436ea61b14d27",
+  "doctor": {
+    "checks": {
+      "docker_cli": {
+        "ready": false,
+        "remediation": "Install Docker Engine or Docker Desktop and ensure `docker` is on PATH."
+      },
+      "docker_daemon": {
+        "detail": "Docker CLI is unavailable.",
+        "ready": false,
+        "remediation": "Start the Docker daemon and retry `agnxiv doctor`."
+      },
+      "git": {
+        "path": "/usr/local/bin/git",
+        "ready": true
+      },
+      "pdf_support": {
+        "ready": true
+      }
+    },
+    "ready": false,
+    "schema": "agnxiv.readiness/1"
+  },
+  "network_index_disabled": true,
+  "returncodes": {
+    "doctor": 2,
+    "help": 0,
+    "install": 0,
+    "pip_check": 0,
+    "version": 0
+  },
+  "schema": "agnxiv.offline-install-summary/1",
+  "success": true,
+  "target": {
+    "implementation": "CPython",
+    "machine": "x86_64",
+    "python": "3.12",
+    "system": "Linux"
+  }
+}

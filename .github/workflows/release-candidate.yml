@@ -9,6 +9,12 @@ on:
       - "docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md"
       - "docs/RELEASE_CANDIDATE_0_2_0.md"
       - "docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md"
+      - "docs/V020_OFFLINE_WHEELHOUSE_PROTOCOL.md"
+      - "docs/V020_OFFLINE_WHEELHOUSE_RESULT.md"
+      - "constraints-cli.txt"
+      - "scripts/build_v020_offline_wheelhouse.py"
+      - "scripts/install_v020_offline_wheelhouse.py"
+      - "scripts/stress_v020_offline_wheelhouse.py"
       - "scripts/verify_v020_artifact_parity.py"
       - "scripts/build_v020_candidate_review_bundle.py"
       - "scripts/verify_v020_release_candidate_bundle.py"
@@ -20,6 +26,7 @@ on:
       - "tests/test_release_candidate_identity.py"
       - "tests/test_v020_release_candidate_bundle.py"
       - "tests/test_v020_artifact_parity.py"
+      - "tests/test_v020_offline_wheelhouse.py"
       - ".github/workflows/release-candidate.yml"
   pull_request:
     paths:
@@ -29,6 +36,12 @@ on:
       - "docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md"
       - "docs/RELEASE_CANDIDATE_0_2_0.md"
       - "docs/V020_RELEASE_CANDIDATE_BUNDLE_AUDIT_RESULT.md"
+      - "docs/V020_OFFLINE_WHEELHOUSE_PROTOCOL.md"
+      - "docs/V020_OFFLINE_WHEELHOUSE_RESULT.md"
+      - "constraints-cli.txt"
+      - "scripts/build_v020_offline_wheelhouse.py"
+      - "scripts/install_v020_offline_wheelhouse.py"
+      - "scripts/stress_v020_offline_wheelhouse.py"
       - "scripts/verify_v020_artifact_parity.py"
       - "scripts/build_v020_candidate_review_bundle.py"
       - "scripts/verify_v020_release_candidate_bundle.py"
@@ -40,6 +53,7 @@ on:
       - "tests/test_release_candidate_identity.py"
       - "tests/test_v020_release_candidate_bundle.py"
       - "tests/test_v020_artifact_parity.py"
+      - "tests/test_v020_offline_wheelhouse.py"
       - ".github/workflows/release-candidate.yml"
   workflow_dispatch:
 
@@ -90,6 +104,28 @@ jobs:
             --checkout-wheel dist/agnxiv-0.2.0-py3-none-any.whl \
             --commit "$CANDIDATE_COMMIT" \
             --output /tmp/agnxiv-v0.2.0-artifact-parity.json
+
+      - name: Build and prove the closed offline CLI wheelhouse
+        run: |
+          cp scripts/install_v020_offline_wheelhouse.py \
+            /tmp/agnxiv-v0.2.0-offline-installer.py
+          python scripts/build_v020_offline_wheelhouse.py \
+            --wheel dist/agnxiv-0.2.0-py3-none-any.whl \
+            --constraints constraints-cli.txt \
+            --installer scripts/install_v020_offline_wheelhouse.py \
+            --commit "$CANDIDATE_COMMIT" \
+            --python 3.11 \
+            --system Linux \
+            --machine x86_64 \
+            --output /tmp/agnxiv-v0.2.0-offline-wheelhouse.zip \
+            --manifest /tmp/agnxiv-v0.2.0-wheelhouse-manifest.json
+          python scripts/install_v020_offline_wheelhouse.py install \
+            --archive /tmp/agnxiv-v0.2.0-offline-wheelhouse.zip \
+            --expected-commit "$CANDIDATE_COMMIT" \
+            --target-venv /tmp/agnxiv-offline-release-venv \
+            --output /tmp/agnxiv-v0.2.0-offline-install-result.json
+          python scripts/stress_v020_offline_wheelhouse.py \
+            --output /tmp/agnxiv-v0.2.0-offline-wheelhouse-stress.json
 
       - name: Install only the candidate wheel in a clean environment
         run: |
@@ -226,5 +262,19 @@ jobs:
             /tmp/agnxiv-v0.2.0-review.json
             /tmp/agnxiv-v0.2.0-review-independent-audit.json
             /tmp/agnxiv-v0.2.0-review-stress.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Preserve offline wheelhouse and refusal evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agnxiv-v0.2.0-offline-wheelhouse
+          path: |
+            /tmp/agnxiv-v0.2.0-offline-wheelhouse.zip
+            /tmp/agnxiv-v0.2.0-offline-installer.py
+            /tmp/agnxiv-v0.2.0-wheelhouse-manifest.json
+            /tmp/agnxiv-v0.2.0-offline-install-result.json
+            /tmp/agnxiv-v0.2.0-offline-wheelhouse-stress.json
           retention-days: 90
           if-no-files-found: error
