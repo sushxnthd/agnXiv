@@ -1,0 +1,66 @@
+{
+  "candidate_artifact_id": 15698539945,
+  "candidate_commit": "5f05da77681dd14c26879d792360454148a0f551",
+  "candidate_zip_sha256": "d3ba722832f5fe31352cc62b3213c674c183fafacec58776b2ae651c0750955f",
+  "byte_audit_status": "passed",
+  "protocol_status": "incomplete",
+  "transport": {
+    "candidate_download_attempts": 1,
+    "candidate_digest_matches_github": true,
+    "review_download_attempts": 1,
+    "review_digest_matches_github": true
+  },
+  "hosted_clean_install": {
+    "workflow_run_id": 47062902814,
+    "job_id": 144102537716,
+    "job_conclusion": "success",
+    "clean_install_step_conclusion": "success"
+  },
+  "independent_consumer_install": {
+    "status": "incomplete",
+    "wheel_installed": true,
+    "reason": "offline_runner_missing_dependency_wheels",
+    "missing_dependencies": ["pydantic", "typer"],
+    "pip_check": "failed_missing_dependencies",
+    "cli_help": "not_run_import_dependency_missing",
+    "doctor": "not_run_import_dependency_missing"
+  },
+  "preserved_implementation_defect": {
+    "first_attempt_status": "failed",
+    "reason": "auditor_required_impossible_manifest_self_digest",
+    "corrected_auditor_sha256": "aea66e54121029641a58c47a51e1f27746fecba8af7c6875de133aa6a71cf33c"
+  },
+  "external_identity": {
+    "arxiv_id": "2604.15702v2",
+    "manuscript_sha256": "f60c57f5c39453638b82b8eb1317db6b9e92d440ddf4b06eaab0a6f3a08605a7",
+    "repository_commit": "2f83d0fa506e7af2b72ca191b65ce42e07c9e185"
+  },
+  "published_release": false,
+  "reproduced_observations": [
+    {
+      "expected": 0.51,
+      "final_verdict": "UNABLE_TO_VERIFY",
+      "observed": 0.504
+    },
+    {
+      "expected": 0.68,
+      "final_verdict": "UNABLE_TO_VERIFY",
+      "observed": 0.67
+    }
+  ],
+  "review_artifact_id": 15698203547,
+  "review_bundle_sha256": "2893c73c66ef182e81e47e392976390b161b813cb64c3ea6b672484684c8fa29",
+  "review_zip_sha256": "1a78542c4087bb7dc12040296406a9425e632e0749fb42baba5c01f98bc503c0",
+  "schema": "agnxiv.current-head-byte-audit/1",
+  "sdist_sha256": "015b55edbafb42fcd59e3ee2009cd040f2232005384d8be90e21364cc1ff1de4",
+  "status": "passed",
+  "stress": {
+    "attacks": 192,
+    "controls": 32,
+    "false_passes": 0,
+    "false_rejects": 0
+  },
+  "wheel_sdist_python_bytes_equal": true,
+  "wheel_sdist_python_modules": 43,
+  "wheel_sha256": "f7b7bb9517c70c5c1462bf2eaa022328849a630b9f90127807cf0b944dbcdbf9"
+}
