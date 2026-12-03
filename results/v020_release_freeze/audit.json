@@ -1,0 +1,18 @@
+{
+  "attack_cases": 32,
+  "attack_false_passes": 0,
+  "independence": "zero-primary-import reconstruction and mutation matrix",
+  "real_decision": {
+    "blockers": [
+      "current_head_independent_byte_audit_unavailable",
+      "independent_human_review_pending"
+    ],
+    "machine_release_ready": false,
+    "release_authorized": false,
+    "structurally_valid": true
+  },
+  "schema": "agnxiv.release-freeze-audit/1",
+  "status": "passed",
+  "valid_blocked_controls": 1,
+  "valid_ready_controls": 1
+}
