@@ -16,6 +16,13 @@
     "job_conclusion": "success",
     "clean_install_step_conclusion": "success"
   },
+  "hosted_workflow_closure": {
+    "head": "5f05da77681dd14c26879d792360454148a0f551",
+    "total": 17,
+    "successes": 17,
+    "failures": 0,
+    "nonterminal": 0
+  },
   "independent_consumer_install": {
     "status": "incomplete",
     "wheel_installed": true,
