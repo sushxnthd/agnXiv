@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import copy
 import importlib.util
 import json
@@ -58,6 +59,14 @@ def test_unproved_byte_pass_is_rejected() -> None:
     except primary.FreezeError:
         return
     raise AssertionError("unproved byte audit was accepted")
+
+
+def test_independent_checker_has_no_optimizable_asserts() -> None:
+    path = REPO_ROOT / "scripts/audit_v020_release_freeze.py"
+    if not path.exists():
+        path = ROOT / "audit_v020_release_freeze.py"
+    tree = ast.parse(path.read_text())
+    assert not any(isinstance(node, ast.Assert) for node in ast.walk(tree))
 
 
 def test_complete_machine_evidence_still_does_not_authorize_release() -> None:
