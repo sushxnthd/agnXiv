@@ -8,6 +8,9 @@ Target source head: `5f05da77681dd14c26879d792360454148a0f551`
 
 Target workflow run: `47062902814`
 
+All 17 pull-request workflows for the target source head completed
+successfully, with zero failures and zero nonterminal runs.
+
 ## Bounded result
 
 The exact candidate and independent-review archives are now retrievable.  The
@@ -57,7 +60,7 @@ Key inner digests:
 - wheel: `f7b7bb9517c70c5c1462bf2eaa022328849a630b9f90127807cf0b944dbcdbf9`;
 - sdist: `015b55edbafb42fcd59e3ee2009cd040f2232005384d8be90e21364cc1ff1de4`;
 - review bundle: `2893c73c66ef182e81e47e392976390b161b813cb64c3ea6b672484684c8fa29`;
-- bounded result JSON: `7cfa89284e2295d4e89f465aa6b788354c88d7bda98f5d199d89a468e57de4b5`.
+- bounded result JSON: `780ca13931db79a7bd3d1f5e86d7791656614f29af3e58f94ae979d1e02d720f`.
 
 ## Preserved implementation defect
 
