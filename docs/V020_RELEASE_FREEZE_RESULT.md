@@ -49,6 +49,12 @@ Observed: 32 attacks, zero false passes, one valid blocked control, and one
 synthetic fully evidenced ready control. Even the ready control returns
 `release_authorized: false`; publication remains an explicit human action.
 
+An implementation audit caught and repaired an initial use of Python `assert`
+inside the independent checker. Because `python -O` removes assertions, that
+form was not retained as release evidence. The durable checker uses explicit
+exceptions; normal and optimized execution now produce byte-identical audit
+JSON, and a regression test rejects any reintroduced `ast.Assert` node.
+
 ## Reproduction
 
 ```bash
