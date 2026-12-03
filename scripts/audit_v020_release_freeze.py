@@ -30,49 +30,58 @@ ARTIFACTS = {
 }
 
 
+class AuditError(ValueError):
+    pass
+
+
+def check(value: bool, message: str = "independent audit rejected input") -> None:
+    if not value:
+        raise AuditError(message)
+
+
 def hexadecimal(value: object, length: int) -> bool:
     return isinstance(value, str) and re.fullmatch(rf"[0-9a-f]{{{length}}}", value) is not None
 
 
 def independent_audit(payload: dict[str, Any]) -> dict[str, Any]:
-    assert payload["schema"] == "agnxiv.release-freeze/1"
-    assert payload["version"] == "0.2.0"
-    assert payload["implementation_head"] == IMPLEMENTATION
-    assert payload["frozen_candidate_head"] == CANDIDATE
-    assert payload["protocol_commit"] == PROTOCOL
+    check(payload["schema"] == "agnxiv.release-freeze/1")
+    check(payload["version"] == "0.2.0")
+    check(payload["implementation_head"] == IMPLEMENTATION)
+    check(payload["frozen_candidate_head"] == CANDIDATE)
+    check(payload["protocol_commit"] == PROTOCOL)
 
     comparison = payload["compare"]
-    assert [comparison[k] for k in ["status", "ahead_by", "behind_by", "total_commits", "merge_base"]] == [
+    check([comparison[k] for k in ["status", "ahead_by", "behind_by", "total_commits", "merge_base"]] == [
         "ahead", 4, 0, 4, IMPLEMENTATION
-    ]
-    assert sorted(comparison["changed_files"]) == FILES
-    assert len(comparison["changed_files"]) == len(FILES)
+    ])
+    check(sorted(comparison["changed_files"]) == FILES)
+    check(len(comparison["changed_files"]) == len(FILES))
 
     pr = payload["pull_request"]
-    assert [pr[k] for k in ["number", "state", "draft", "merged", "mergeable", "head_at_freeze"]] == [
+    check([pr[k] for k in ["number", "state", "draft", "merged", "mergeable", "head_at_freeze"]] == [
         50, "open", True, False, True, CANDIDATE
-    ]
-    assert payload["tag"] == {"name": "v0.2.0", "state": "absent"}
+    ])
+    check(payload["tag"] == {"name": "v0.2.0", "state": "absent"})
 
     workflows = payload["workflows"]
-    assert sorted(item["name"] for item in workflows) == NAMES
-    assert len(workflows) == len(NAMES)
-    assert len({item["id"] for item in workflows}) == len(NAMES)
-    assert all(item["status"] == "completed" for item in workflows)
-    assert all(item["conclusion"] == "success" for item in workflows)
-    assert all(item["head"] == CANDIDATE for item in workflows)
+    check(sorted(item["name"] for item in workflows) == NAMES)
+    check(len(workflows) == len(NAMES))
+    check(len({item["id"] for item in workflows}) == len(NAMES))
+    check(all(item["status"] == "completed" for item in workflows))
+    check(all(item["conclusion"] == "success" for item in workflows))
+    check(all(item["head"] == CANDIDATE for item in workflows))
 
     artifacts = payload["artifacts"]
-    assert len(artifacts) == len(ARTIFACTS)
-    assert len({item["name"] for item in artifacts}) == len(ARTIFACTS)
+    check(len(artifacts) == len(ARTIFACTS))
+    check(len({item["name"] for item in artifacts}) == len(ARTIFACTS))
     for item in artifacts:
         artifact_id, digest = ARTIFACTS[item["name"]]
-        assert item["id"] == artifact_id
-        assert item["digest"] == digest and hexadecimal(digest, 64)
-        assert item["expired"] is False and item["head"] == CANDIDATE
+        check(item["id"] == artifact_id)
+        check(item["digest"] == digest and hexadecimal(digest, 64))
+        check(item["expired"] is False and item["head"] == CANDIDATE)
 
     prior = payload["prior_consumer_audit"]
-    assert prior == {
+    check(prior == {
         "result_sha256": "3958ffad58510be3921ba54a0d98823142325f08cb2e175da62714fdaa5d349e",
         "candidate_commit": IMPLEMENTATION,
         "status": "passed",
@@ -82,30 +91,30 @@ def independent_audit(payload: dict[str, Any]) -> dict[str, Any]:
         "stress_attacks": 192,
         "stress_false_passes": 0,
         "valid_controls": 32,
-    }
+    })
 
     blockers = []
     byte_audit = payload["current_byte_audit"]
     if byte_audit["status"] == "passed":
-        assert byte_audit["candidate_commit"] == CANDIDATE
-        assert hexadecimal(byte_audit["candidate_zip_sha256"], 64)
-        assert hexadecimal(byte_audit["review_zip_sha256"], 64)
-        assert hexadecimal(byte_audit["result_sha256"], 64)
-        assert byte_audit["false_passes"] == 0
+        check(byte_audit["candidate_commit"] == CANDIDATE)
+        check(hexadecimal(byte_audit["candidate_zip_sha256"], 64))
+        check(hexadecimal(byte_audit["review_zip_sha256"], 64))
+        check(hexadecimal(byte_audit["result_sha256"], 64))
+        check(byte_audit["false_passes"] == 0)
     else:
-        assert byte_audit["status"] == "unavailable"
-        assert byte_audit["reason"] == "artifact_download_http_503"
-        assert byte_audit["candidate_download_attempts"] >= 1
-        assert byte_audit["review_download_attempts"] >= 1
+        check(byte_audit["status"] == "unavailable")
+        check(byte_audit["reason"] == "artifact_download_http_503")
+        check(byte_audit["candidate_download_attempts"] >= 1)
+        check(byte_audit["review_download_attempts"] >= 1)
         blockers.append("current_head_independent_byte_audit_unavailable")
 
     human = payload["human_review"]
     if human["status"] == "approved":
-        assert human["reviewer"].strip()
-        assert hexadecimal(human["review_sha256"], 64)
-        assert human["candidate_commit"] == CANDIDATE
+        check(bool(human["reviewer"].strip()))
+        check(hexadecimal(human["review_sha256"], 64))
+        check(human["candidate_commit"] == CANDIDATE)
     else:
-        assert human == {"status": "pending"}
+        check(human == {"status": "pending"})
         blockers.append("independent_human_review_pending")
 
     return {
@@ -133,7 +142,7 @@ def main() -> None:
     decision = json.loads(args.decision.read_text())
 
     real = independent_audit(payload)
-    assert all(real[key] == decision[key] for key in real)
+    check(all(real[key] == decision[key] for key in real), "primary decision mismatch")
 
     mutations: list[tuple[str, Callable[[dict[str, Any]], None]]] = [
         ("implementation", lambda x: x.__setitem__("implementation_head", "0" * 40)),
@@ -173,9 +182,9 @@ def main() -> None:
     for name, mutation in mutations:
         try:
             independent_audit(changed(payload, mutation))
-        except (AssertionError, KeyError, TypeError):
+        except (AuditError, KeyError, TypeError):
             rejected.append(name)
-    assert len(rejected) == len(mutations)
+    check(len(rejected) == len(mutations), "mutation false pass")
 
     ready = copy.deepcopy(payload)
     ready.pop("expected_decision", None)
@@ -194,8 +203,8 @@ def main() -> None:
         "review_sha256": "d" * 64,
     }
     ready_result = independent_audit(ready)
-    assert ready_result["machine_release_ready"] is True
-    assert ready_result["release_authorized"] is False
+    check(ready_result["machine_release_ready"] is True, "ready control rejected")
+    check(ready_result["release_authorized"] is False, "audit authorized release")
 
     result = {
         "schema": "agnxiv.release-freeze-audit/1",
