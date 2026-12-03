@@ -27,6 +27,7 @@ REVIEW_NAMES = {
     "agnxiv-v0.2.0-review-stress.json",
 }
 BUNDLE_NAMES = CANDIDATE_NAMES - {"agnxiv-v0.2.0-candidate-identity.json"}
+MANIFEST_ARTIFACT_NAMES = BUNDLE_NAMES - {"agnxiv-v0.2.0-release-manifest.json"}
 
 
 class AuditError(RuntimeError):
@@ -170,7 +171,7 @@ def main() -> None:
     artifacts = {
         item.get("name"): item for item in artifact_rows if isinstance(item, dict)
     }
-    for name in CANDIDATE_NAMES - {"agnxiv-v0.2.0-candidate-identity.json"}:
+    for name in MANIFEST_ARTIFACT_NAMES:
         item = artifacts.get(name)
         require(isinstance(item, dict), f"manifest: missing {name}")
         require(
