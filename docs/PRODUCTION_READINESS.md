@@ -131,3 +131,31 @@ A CONDITIONAL CONTRADICTED result is therefore a measured divergence in the exec
 ## Release rule
 
 Do not replace a failed P0 safety gate with a looser threshold merely to improve verification coverage. Production coverage is subordinate to selective correctness.
+
+
+## Current-head artifact byte audit (2026-12-03)
+
+Target head `5f05da77681dd14c26879d792360454148a0f551` now has a completed
+exact-byte consumer audit:
+
+- candidate artifact `15698539945`, SHA-256
+  `d3ba722832f5fe31352cc62b3213c674c183fafacec58776b2ae651c0750955f`;
+- review artifact `15698203547`, SHA-256
+  `1a78542c4087bb7dc12040296406a9425e632e0749fb42baba5c01f98bc503c0`;
+- 43/43 wheel/sdist Python modules byte-identical;
+- 192 attacks, zero false passes; 32/32 valid controls;
+- both ambiguous real-paper observations remain `UNABLE_TO_VERIFY`;
+- normal and optimized auditor outputs byte-identical.
+
+The first generic-auditor attempt is preserved as an implementation failure:
+it required an impossible manifest self-digest.  The corrected contract has a
+dedicated regression.
+
+The target hosted job clean-installed the wheel successfully.  A separate
+restricted consumer install remains incomplete because this runner had no
+offline `pydantic` or `typer` wheels.  Do not relabel that missing
+dependency-complete replay as a pass.
+
+This audit removes the artifact-transport uncertainty for the stated target
+head.  It does not authorize a merge, tag, publication, release, or
+deployment.  Independent human review remains required.
