@@ -1,0 +1,96 @@
+{
+  "schema": "agnxiv.release-freeze/1",
+  "version": "0.2.0",
+  "implementation_head": "e745c7d4014dbe3af919d9796b9ebc6f368505bc",
+  "frozen_candidate_head": "32fe60505d58d28cd1a86e650b909833547c309d",
+  "protocol_commit": "792261088f5cf98104d6e74bc36b518b340c1ddb",
+  "compare": {
+    "status": "ahead",
+    "ahead_by": 4,
+    "behind_by": 0,
+    "total_commits": 4,
+    "merge_base": "e745c7d4014dbe3af919d9796b9ebc6f368505bc",
+    "changed_files": [
+      "RESEARCH_ACTIVITY.md",
+      "docs/V020_FINAL_HEAD_EXTERNAL_CONSUMER_AUDIT.md",
+      "results/v020_final_head_external_consumer/audit.json",
+      "scripts/audit_v020_final_head_external_consumer.py"
+    ]
+  },
+  "pull_request": {
+    "number": 50,
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "mergeable": true,
+    "head_at_freeze": "32fe60505d58d28cd1a86e650b909833547c309d"
+  },
+  "tag": {
+    "name": "v0.2.0",
+    "state": "absent"
+  },
+  "workflows": [
+    {"id": 47032069196, "name": "release", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069151, "name": "sandbox-boundary", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069201, "name": "scientific-validation", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069195, "name": "evidence-integrity", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069178, "name": "ops-slo-monitor", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069179, "name": "external-benchmark", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069187, "name": "CLI real-paper acceptance", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069149, "name": "test", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069138, "name": "security-audit", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069167, "name": "service-image", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069212, "name": "production-gate", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069170, "name": "v0.2.0 release candidate", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069146, "name": "deepwalk-auto", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069220, "name": "zero-manifest-real-paper", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069274, "name": "external-security-review", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069198, "name": "generate-service-lock", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"},
+    {"id": 47032069203, "name": "research-diagnostic", "status": "completed", "conclusion": "success", "head": "32fe60505d58d28cd1a86e650b909833547c309d"}
+  ],
+  "artifacts": [
+    {
+      "id": 15683869868,
+      "name": "agnxiv-v0.2.0-release-candidate",
+      "digest": "23bd7ddc33e4ceaf8900873db0390b66cd665f3a7d643957d81aa12f31375a1e",
+      "expired": false,
+      "head": "32fe60505d58d28cd1a86e650b909833547c309d"
+    },
+    {
+      "id": 15684250975,
+      "name": "agnxiv-v0.2.0-independent-review",
+      "digest": "6b7f98957822c9a1129f8d0b6f02047babc5fc594206ff08a7fae814bb6ca6f7",
+      "expired": false,
+      "head": "32fe60505d58d28cd1a86e650b909833547c309d"
+    }
+  ],
+  "prior_consumer_audit": {
+    "result_sha256": "3958ffad58510be3921ba54a0d98823142325f08cb2e175da62714fdaa5d349e",
+    "candidate_commit": "e745c7d4014dbe3af919d9796b9ebc6f368505bc",
+    "status": "passed",
+    "published_release": false,
+    "final_verdict": "UNABLE_TO_VERIFY",
+    "python_modules_equal": 43,
+    "stress_attacks": 192,
+    "stress_false_passes": 0,
+    "valid_controls": 32
+  },
+  "current_byte_audit": {
+    "status": "unavailable",
+    "reason": "artifact_download_http_503",
+    "candidate_download_attempts": 3,
+    "review_download_attempts": 3
+  },
+  "human_review": {
+    "status": "pending"
+  },
+  "expected_decision": {
+    "structurally_valid": true,
+    "machine_release_ready": false,
+    "release_authorized": false,
+    "blockers": [
+      "current_head_independent_byte_audit_unavailable",
+      "independent_human_review_pending"
+    ]
+  }
+}
