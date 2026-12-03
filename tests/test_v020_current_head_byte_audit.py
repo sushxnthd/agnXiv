@@ -24,6 +24,16 @@ def load_auditor():
 auditor = load_auditor()
 
 
+def test_manifest_does_not_require_an_impossible_self_digest() -> None:
+    assert "agnxiv-v0.2.0-release-manifest.json" not in auditor.MANIFEST_ARTIFACT_NAMES
+    assert auditor.MANIFEST_ARTIFACT_NAMES == {
+        "agnxiv-0.2.0-py3-none-any.whl",
+        "agnxiv-0.2.0.tar.gz",
+        "agnxiv-v0.2.0-artifact-parity.json",
+        "agnxiv-v0.2.0-external-audit.json",
+    }
+
+
 def test_auditor_has_no_optimizable_asserts() -> None:
     tree = ast.parse(SCRIPT.read_text())
     assert not any(isinstance(node, ast.Assert) for node in ast.walk(tree))
