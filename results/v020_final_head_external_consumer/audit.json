@@ -1,0 +1,47 @@
+{
+  "candidate_artifact_id": 15665703926,
+  "candidate_commit": "e745c7d4014dbe3af919d9796b9ebc6f368505bc",
+  "candidate_zip_sha256": "072495947ea8ae37c051baec63eb001e722a7d5cc4ef3c00ed8bb0f67f7057c7",
+  "cli_help": "passed",
+  "doctor_fail_closed_without_docker_pdf": true,
+  "external_identity": {
+    "arxiv_id": "2604.15702v2",
+    "manuscript_sha256": "f60c57f5c39453638b82b8eb1317db6b9e92d440ddf4b06eaab0a6f3a08605a7",
+    "repository_commit": "2f83d0fa506e7af2b72ca191b65ce42e07c9e185"
+  },
+  "installed_distribution_version": "0.2.0",
+  "limitations": [
+    "The independent consumer environment did not provide Docker or the PDF extra.",
+    "The hosted audit, not this consumer environment, executed the external repository.",
+    "No merge, tag, registry publication, public release, or deployment was performed."
+  ],
+  "pip_check": "passed",
+  "published_release": false,
+  "reproduced_observations": [
+    {
+      "expected": 0.51,
+      "final_verdict": "UNABLE_TO_VERIFY",
+      "observed": 0.504
+    },
+    {
+      "expected": 0.68,
+      "final_verdict": "UNABLE_TO_VERIFY",
+      "observed": 0.67
+    }
+  ],
+  "review_artifact_id": 15667337936,
+  "review_bundle_sha256": "36f7602d8804ba28c5b5fd910eef40b65982d12ed4ba83526654eca3cfaf259e",
+  "review_zip_sha256": "3b64e5ed442747adf36bafa38a02a1d55056a1bcfe26798cde98b046ce2d7b36",
+  "schema": "agnxiv.final-head-external-consumer-audit/1",
+  "sdist_sha256": "3c013ee7c597765d5c830c579cab712e32f263ba6181d109241d6221b2fd6d06",
+  "status": "passed",
+  "stress": {
+    "attacks": 192,
+    "controls": 32,
+    "false_passes": 0,
+    "false_rejects": 0
+  },
+  "wheel_sdist_python_bytes_equal": true,
+  "wheel_sdist_python_modules": 43,
+  "wheel_sha256": "f7b7bb9517c70c5c1462bf2eaa022328849a630b9f90127807cf0b944dbcdbf9"
+}
