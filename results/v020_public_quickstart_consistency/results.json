@@ -1,0 +1,19 @@
+{
+  "schema": "agnxiv.public-quickstart-consistency/1",
+  "status": "passed",
+  "protocol_commit": "1eaeea247383ab5fee93dbdecd6d22033658891e",
+  "canonical": {
+    "repository": "synthiumjp/metacognitive-monitoring-battery",
+    "repository_ref": "2f83d0fa506e7af2b72ca191b65ce42e07c9e185",
+    "arxiv_id": "2604.15702v2",
+    "manuscript_sha256": "f60c57f5c39453638b82b8eb1317db6b9e92d440ddf4b06eaab0a6f3a08605a7"
+  },
+  "workflow": ".github/workflows/cli-real-paper-acceptance.yml",
+  "documents": [
+    "README.md",
+    "docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md",
+    "docs/RELEASE_NOTES_0_2_0.md",
+    "docs/releases/v0.2.0.md"
+  ],
+  "errors": []
+}

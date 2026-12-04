@@ -30,9 +30,186 @@ jobs:
           pytest \
             tests/test_service_hardening.py \
             tests/test_zero_manifest.py \
+            tests/test_build.py \
             tests/test_sandbox.py \
+            tests/test_verdict_gate.py \
+            tests/test_authority_registry.py \
             tests/test_oidc.py \
-            tests/test_network.py
+            tests/test_network.py \
+            tests/test_environment.py \
+            tests/test_auto.py
+          python research/scripts/verify_scoped_environment_conflicts.py
+          python research/scripts/verify_scoped_environment_equivalence.py
+          python research/scripts/verify_environment_verdict_firewall.py \
+            > /tmp/environment-verdict-firewall.json
+          python research/scripts/verify_immutable_image_identity_gate.py \
+            > /tmp/immutable-image-identity-gate.json
+          python research/scripts/audit_immutable_image_identity_gate.py \
+            > /tmp/immutable-image-identity-gate-audit.json
+          python research/scripts/verify_execution_image_binding_gate.py \
+            > /tmp/execution-image-binding-gate.json
+          python research/scripts/audit_execution_image_binding_gate.py \
+            > /tmp/execution-image-binding-gate-audit.json
+          python research/scripts/verify_base_image_aba_binding.py \
+            > /tmp/base-image-aba-binding.json
+          python research/scripts/audit_base_image_aba_binding.py \
+            > /tmp/base-image-aba-binding-audit.json
+          python research/scripts/verify_dependency_manifest_snapshot.py \
+            > /tmp/dependency-manifest-snapshot.json
+          python research/scripts/audit_dependency_manifest_snapshot.py \
+            > /tmp/dependency-manifest-snapshot-audit.json
+          python research/scripts/verify_comment_smuggled_hashes.py \
+            > /tmp/comment-smuggled-hashes.json
+          python research/scripts/audit_comment_smuggled_hashes.py \
+            > /tmp/comment-smuggled-hashes-audit.json
+          python research/scripts/verify_build_output_identity.py \
+            > /tmp/build-output-identity.json
+          python research/scripts/audit_build_output_identity.py \
+            > /tmp/build-output-identity-audit.json
+          python research/scripts/verify_base_identity_coherence.py \
+            > /tmp/base-identity-coherence.json
+          python research/scripts/audit_base_identity_coherence.py \
+            > /tmp/base-identity-coherence-audit.json
+          python research/scripts/verify_self_certifying_manifests.py \
+            > /tmp/self-certifying-manifests.json
+          python research/scripts/audit_self_certifying_manifests.py \
+            > /tmp/self-certifying-manifests-audit.json
+          python research/scripts/verify_authority_downgrade.py \
+            > /tmp/authority-downgrade.json
+          python research/scripts/audit_authority_downgrade.py \
+            > /tmp/authority-downgrade-audit.json
+          python research/scripts/verify_authority_evidence_binding.py \
+            > /tmp/authority-evidence-binding.json
+          python research/scripts/audit_authority_evidence_binding.py \
+            > /tmp/authority-evidence-binding-audit.json
+          python research/scripts/verify_legacy_hosted_authority_migration.py \
+            > /tmp/legacy-hosted-authority-migration.json
+          python research/scripts/audit_legacy_hosted_authority_migration.py \
+            > /tmp/legacy-hosted-authority-migration-audit.json
+          python research/scripts/verify_authority_registry.py \
+            > /tmp/authority-registry.json
+          python research/scripts/audit_authority_registry.py \
+            > /tmp/authority-registry-audit.json
+          python research/scripts/verify_authority_domain_quorum.py \
+            > /tmp/authority-domain-quorum.json
+          python research/scripts/audit_authority_domain_quorum.py \
+            > /tmp/authority-domain-quorum-audit.json
+          python research/scripts/verify_authority_registry_snapshot.py \
+            > /tmp/authority-registry-snapshot.json
+          python research/scripts/audit_authority_registry_snapshot.py \
+            > /tmp/authority-registry-snapshot-audit.json
+          python research/scripts/verify_authority_registry_freshness.py \
+            > /tmp/authority-registry-freshness.json
+          python research/scripts/audit_authority_registry_freshness.py \
+            > /tmp/authority-registry-freshness-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_scope.py \
+            > /tmp/authority-registry-checkpoint-scope.json
+          python research/scripts/audit_authority_registry_checkpoint_scope.py \
+            > /tmp/authority-registry-checkpoint-scope-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_auth.py \
+            > /tmp/authority-registry-checkpoint-auth.json
+          python research/scripts/audit_authority_registry_checkpoint_auth.py \
+            > /tmp/authority-registry-checkpoint-auth-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_quorum.py \
+            > /tmp/authority-registry-checkpoint-quorum.json
+          python research/scripts/audit_authority_registry_checkpoint_quorum.py \
+            > /tmp/authority-registry-checkpoint-quorum-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_snapshot.py \
+            > /tmp/authority-registry-checkpoint-snapshot.json
+          python research/scripts/audit_authority_registry_checkpoint_snapshot.py \
+            > /tmp/authority-registry-checkpoint-snapshot-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_equivocation.py \
+            > /tmp/authority-registry-checkpoint-equivocation.json
+          python research/scripts/audit_authority_registry_checkpoint_equivocation.py \
+            > /tmp/authority-registry-checkpoint-equivocation-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_history.py \
+            > /tmp/authority-registry-checkpoint-history.json
+          python research/scripts/audit_authority_registry_checkpoint_history.py \
+            > /tmp/authority-registry-checkpoint-history-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_chain.py \
+            > /tmp/authority-registry-checkpoint-chain.json
+          python research/scripts/audit_authority_registry_checkpoint_chain.py \
+            > /tmp/authority-registry-checkpoint-chain-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_transitive_chain.py \
+            > /tmp/authority-registry-checkpoint-transitive-chain.json
+          python research/scripts/audit_authority_registry_checkpoint_transitive_chain.py \
+            > /tmp/authority-registry-checkpoint-transitive-chain-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_pinned_root.py \
+            > /tmp/authority-registry-checkpoint-pinned-root.json
+          python research/scripts/audit_authority_registry_checkpoint_pinned_root.py \
+            > /tmp/authority-registry-checkpoint-pinned-root-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_pinned_tip.py \
+            > /tmp/authority-registry-checkpoint-pinned-tip.json
+          python research/scripts/audit_authority_registry_checkpoint_pinned_tip.py \
+            > /tmp/authority-registry-checkpoint-pinned-tip-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_history_commitment.py \
+            > /tmp/authority-registry-checkpoint-history-commitment.json
+          python research/scripts/audit_authority_registry_checkpoint_history_commitment.py \
+            > /tmp/authority-registry-checkpoint-history-commitment-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_consumer_scope.py \
+            > /tmp/authority-registry-checkpoint-consumer-scope.json
+          python research/scripts/audit_authority_registry_checkpoint_consumer_scope.py \
+            > /tmp/authority-registry-checkpoint-consumer-scope-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_execution_scope.py \
+            > /tmp/authority-registry-checkpoint-execution-scope.json
+          python research/scripts/audit_authority_registry_checkpoint_execution_scope.py \
+            > /tmp/authority-registry-checkpoint-execution-scope-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_artifact_scope.py \
+            > /tmp/authority-registry-checkpoint-artifact-scope.json
+          python research/scripts/audit_authority_registry_checkpoint_artifact_scope.py \
+            > /tmp/authority-registry-checkpoint-artifact-scope-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_digest_profile.py \
+            > /tmp/authority-registry-checkpoint-digest-profile.json
+          python research/scripts/audit_authority_registry_checkpoint_digest_profile.py \
+            > /tmp/authority-registry-checkpoint-digest-profile-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_digest_producer.py \
+            > /tmp/authority-registry-checkpoint-digest-producer.json
+          python research/scripts/audit_authority_registry_checkpoint_digest_producer.py \
+            > /tmp/authority-registry-checkpoint-digest-producer-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_digest_attestation.py \
+            > /tmp/authority-registry-checkpoint-digest-attestation.json
+          python research/scripts/audit_authority_registry_checkpoint_digest_attestation.py \
+            > /tmp/authority-registry-checkpoint-digest-attestation-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_digest_attestation_auth.py \
+            > /tmp/authority-registry-checkpoint-digest-attestation-auth.json
+          python research/scripts/audit_authority_registry_checkpoint_digest_attestation_auth.py \
+            > /tmp/authority-registry-checkpoint-digest-attestation-auth-audit.json
+          python research/scripts/verify_authority_registry_checkpoint_transparency_inclusion.py \
+            > /tmp/authority-registry-checkpoint-transparency-inclusion.json
+          python research/scripts/audit_authority_registry_checkpoint_transparency_inclusion.py \
+            > /tmp/authority-registry-checkpoint-transparency-inclusion-audit.json
+          python research/scripts/verify_authority_registry_transparency_checkpoint.py \
+            > /tmp/authority-registry-transparency-checkpoint.json
+          python research/scripts/audit_authority_registry_transparency_checkpoint.py \
+            > /tmp/authority-registry-transparency-checkpoint-audit.json
+          python research/scripts/verify_authority_registry_transparency_consistency.py \
+            > /tmp/authority-registry-transparency-consistency.json
+          python research/scripts/audit_authority_registry_transparency_consistency.py \
+            > /tmp/authority-registry-transparency-consistency-audit.json
+          python research/scripts/verify_authority_registry_transparency_gossip.py \
+            > /tmp/authority-registry-transparency-gossip.json
+          python research/scripts/audit_authority_registry_transparency_gossip.py \
+            > /tmp/authority-registry-transparency-gossip-audit.json
+          python research/scripts/verify_authority_registry_transparency_domain_quorum.py \
+            > /tmp/authority-registry-transparency-domain-quorum.json
+          python research/scripts/audit_authority_registry_transparency_domain_quorum.py \
+            > /tmp/authority-registry-transparency-domain-quorum-audit.json
+          python research/scripts/verify_authority_registry_transparency_current_view_quorum.py \
+            > /tmp/authority-registry-transparency-current-view-quorum.json
+          python research/scripts/audit_authority_registry_transparency_current_view_quorum.py \
+            > /tmp/authority-registry-transparency-current-view-quorum-audit.json
+          python research/scripts/verify_authority_registry_transparency_observer_registry_commitment.py \
+            > /tmp/authority-registry-transparency-observer-registry-commitment.json
+          python research/scripts/audit_authority_registry_transparency_observer_registry_commitment.py \
+            > /tmp/authority-registry-transparency-observer-registry-commitment-audit.json
+          python research/scripts/verify_authority_registry_transparency_observer_registry_freshness.py \
+            > /tmp/authority-registry-transparency-observer-registry-freshness.json
+          python research/scripts/audit_authority_registry_transparency_observer_registry_freshness.py \
+            > /tmp/authority-registry-transparency-observer-registry-freshness-audit.json
+          python research/scripts/verify_callback_scientific_object_binding.py \
+            > /tmp/callback-scientific-object-binding.json
+          python research/scripts/audit_callback_scientific_object_binding.py \
+            > /tmp/callback-scientific-object-binding-audit.json
 
       - name: Run frozen safety benchmarks
         run: |
@@ -120,5 +297,82 @@ jobs:
             /tmp/redbench.json
             /tmp/locator.json
             /tmp/aggregation.json
+            /tmp/environment-verdict-firewall.json
+            /tmp/immutable-image-identity-gate.json
+            /tmp/immutable-image-identity-gate-audit.json
+            /tmp/execution-image-binding-gate.json
+            /tmp/execution-image-binding-gate-audit.json
+            /tmp/base-image-aba-binding.json
+            /tmp/base-image-aba-binding-audit.json
+            /tmp/dependency-manifest-snapshot.json
+            /tmp/dependency-manifest-snapshot-audit.json
+            /tmp/comment-smuggled-hashes.json
+            /tmp/comment-smuggled-hashes-audit.json
+            /tmp/build-output-identity.json
+            /tmp/build-output-identity-audit.json
+            /tmp/base-identity-coherence.json
+            /tmp/base-identity-coherence-audit.json
+            /tmp/self-certifying-manifests.json
+            /tmp/self-certifying-manifests-audit.json
+            /tmp/authority-downgrade.json
+            /tmp/authority-downgrade-audit.json
+            /tmp/authority-evidence-binding.json
+            /tmp/authority-evidence-binding-audit.json
+            /tmp/legacy-hosted-authority-migration.json
+            /tmp/legacy-hosted-authority-migration-audit.json
+            /tmp/authority-registry.json
+            /tmp/authority-registry-audit.json
+            /tmp/authority-domain-quorum.json
+            /tmp/authority-domain-quorum-audit.json
+            /tmp/authority-registry-snapshot.json
+            /tmp/authority-registry-snapshot-audit.json
+            /tmp/authority-registry-freshness.json
+            /tmp/authority-registry-freshness-audit.json
+            /tmp/authority-registry-checkpoint-scope.json
+            /tmp/authority-registry-checkpoint-scope-audit.json
+            /tmp/authority-registry-checkpoint-auth.json
+            /tmp/authority-registry-checkpoint-auth-audit.json
+            /tmp/authority-registry-checkpoint-quorum.json
+            /tmp/authority-registry-checkpoint-quorum-audit.json
+            /tmp/authority-registry-checkpoint-snapshot.json
+            /tmp/authority-registry-checkpoint-snapshot-audit.json
+            /tmp/authority-registry-checkpoint-equivocation.json
+            /tmp/authority-registry-checkpoint-equivocation-audit.json
+            /tmp/authority-registry-checkpoint-history.json
+            /tmp/authority-registry-checkpoint-history-audit.json
+            /tmp/authority-registry-checkpoint-chain.json
+            /tmp/authority-registry-checkpoint-chain-audit.json
+            /tmp/authority-registry-checkpoint-transitive-chain.json
+            /tmp/authority-registry-checkpoint-transitive-chain-audit.json
+            /tmp/authority-registry-checkpoint-pinned-root.json
+            /tmp/authority-registry-checkpoint-pinned-root-audit.json
+            /tmp/authority-registry-checkpoint-pinned-tip.json
+            /tmp/authority-registry-checkpoint-pinned-tip-audit.json
+            /tmp/authority-registry-checkpoint-digest-profile.json
+            /tmp/authority-registry-checkpoint-digest-profile-audit.json
+            /tmp/authority-registry-checkpoint-digest-producer.json
+            /tmp/authority-registry-checkpoint-digest-producer-audit.json
+            /tmp/authority-registry-checkpoint-digest-attestation.json
+            /tmp/authority-registry-checkpoint-digest-attestation-audit.json
+            /tmp/authority-registry-checkpoint-digest-attestation-auth.json
+            /tmp/authority-registry-checkpoint-digest-attestation-auth-audit.json
+            /tmp/authority-registry-checkpoint-transparency-inclusion.json
+            /tmp/authority-registry-checkpoint-transparency-inclusion-audit.json
+            /tmp/authority-registry-transparency-checkpoint.json
+            /tmp/authority-registry-transparency-checkpoint-audit.json
+            /tmp/authority-registry-transparency-consistency.json
+            /tmp/authority-registry-transparency-consistency-audit.json
+            /tmp/authority-registry-transparency-gossip.json
+            /tmp/authority-registry-transparency-gossip-audit.json
+            /tmp/authority-registry-transparency-domain-quorum.json
+            /tmp/authority-registry-transparency-domain-quorum-audit.json
+            /tmp/authority-registry-transparency-current-view-quorum.json
+            /tmp/authority-registry-transparency-current-view-quorum-audit.json
+            /tmp/authority-registry-transparency-observer-registry-commitment.json
+            /tmp/authority-registry-transparency-observer-registry-commitment-audit.json
+            /tmp/authority-registry-transparency-observer-registry-freshness.json
+            /tmp/authority-registry-transparency-observer-registry-freshness-audit.json
+            /tmp/callback-scientific-object-binding.json
+            /tmp/callback-scientific-object-binding-audit.json
           retention-days: 90
           if-no-files-found: warn
