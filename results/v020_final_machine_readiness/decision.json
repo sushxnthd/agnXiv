@@ -1,0 +1,15 @@
+{
+  "artifact_byte_audits": 3,
+  "byte_stress_attacks": 192,
+  "candidate_commit": "3434886677cdace262a0ebbc84a4adf85b942bbf",
+  "machine_blockers": [],
+  "machine_release_ready": true,
+  "publication_blockers": [
+    "independent_human_security_review_pending"
+  ],
+  "release_authorized": false,
+  "schema": "agnxiv.final-machine-readiness-decision/1",
+  "structurally_valid": true,
+  "wheelhouse_stress_attacks": 192,
+  "workflow_successes": 17
+}

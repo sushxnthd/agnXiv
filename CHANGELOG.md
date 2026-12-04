@@ -21,6 +21,13 @@ not claims about the existing public artifact.
 
 ### Release verification
 
+- The exact v0.2.0 candidate now has a reproducible final machine-readiness
+  packet binding all 17 successful workflows, three downloaded hosted
+  artifacts, exact package bytes, and a closed offline wheelhouse. Independent
+  mutation audits have zero false passes. The machine gate is closed, but
+  release authorization remains false pending independent human security
+  review and an explicit owner publication decision.
+
 - The real post-merge release path is now protected, draft-first, recoverable,
   and fail-closed. It re-downloads the closed GitHub release-asset set,
   verifies metadata, checksums, manifest identity and release gates, then

@@ -27,6 +27,13 @@ authorize merging PR #50, creating a tag, publishing to PyPI, claiming a hosted
 deployment, or broadening scientific coverage. Those remain explicit human
 review and release decisions.
 
+The final exact-byte machine-readiness packet for candidate
+`3434886677cdace262a0ebbc84a4adf85b942bbf` now passes, including the closed
+offline wheelhouse. This changes the automated machine gate to ready; it does
+not change the authorization rule. Independent human security review remains
+pending and `release_authorized=false`. See
+`docs/V020_FINAL_MACHINE_READINESS_RESULT.md`.
+
 ## Exact-head evidence
 
 Run `46212499344` passed at commit
