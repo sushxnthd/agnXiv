@@ -1,0 +1,28 @@
+{
+  "adversarial_cases": 1024,
+  "false_passes": 0,
+  "false_rejects": 0,
+  "families": {
+    "authorization_injection": 64,
+    "blank_findings": 64,
+    "blank_reviewer": 64,
+    "bundle_digest": 64,
+    "candidate": 64,
+    "decision": 64,
+    "duplicate_artifact": 64,
+    "duplicate_attack": 64,
+    "empty_artifacts": 64,
+    "handoff_digest": 64,
+    "independence": 64,
+    "missing_attack": 64,
+    "path_traversal": 64,
+    "reviewer_type": 64,
+    "schema": 64,
+    "unknown_attack": 64
+  },
+  "independent_checker_disagreements": 0,
+  "release_authorized": false,
+  "schema": "agnxiv.security-review-handoff-stress-audit/1",
+  "status": "passed",
+  "valid_controls": 2
+}

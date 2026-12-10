@@ -55,3 +55,12 @@ logic vulnerabilities. A real independent penetration test / human security
 review remains a deployment requirement before accepting private artifacts or
 raising the public-beta risk envelope. That requirement must not be represented
 as completed by this repository's own automated review.
+
+## Independent-review handoff
+
+The v0.2.0 candidate now has a deterministic, exact-commit-bound review handoff
+and a fail-closed receipt checker. The checker rejects candidate, artifact,
+scope, checklist, and authorization substitutions; an accepted receipt still
+cannot authorize release. The handoff is logistics and integrity tooling, not
+evidence that an independent reviewer has examined or approved the system. See
+`docs/V020_INDEPENDENT_SECURITY_REVIEW_HANDOFF_RESULT.md`.

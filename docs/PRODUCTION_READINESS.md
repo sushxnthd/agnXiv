@@ -38,6 +38,13 @@ Production grade means the system remains scientifically conservative and operat
   checker rejected 38/38 mutations. It reports `machine_release_ready=true`
   but deliberately keeps `release_authorized=false` while human security
   review is pending. See `docs/V020_FINAL_MACHINE_READINESS_RESULT.md`.
+- [x] A deterministic independent-review handoff binds the exact candidate,
+  hosted review artifact, security scope, attack checklist, and receipt schema.
+  Its prospectively frozen 1,024-case adversarial matrix has zero false passes,
+  and even an accepted receipt keeps `release_authorized=false`. This closes
+  the machine handoff gap only; reviewer identity/signature verification and
+  the actual human review remain pending. See
+  `docs/V020_INDEPENDENT_SECURITY_REVIEW_HANDOFF_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.
