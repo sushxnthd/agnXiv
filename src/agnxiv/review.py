@@ -1,6 +1,7 @@
 """Fail-closed structural verification for independent security-review receipts."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -17,6 +18,18 @@ RECEIPT_KEYS = {
     "reviewer", "independent", "decision", "attack_classes", "reviewed_artifacts",
     "findings",
 }
+SIGNED_RECEIPT_KEYS = RECEIPT_KEYS | {
+    "reviewer_id", "reviewer_key_id", "signature",
+}
+REGISTRY_KEYS = {
+    "schema", "handoff_content_sha256", "review_scope", "reviewers",
+    "content_sha256",
+}
+REVIEWER_KEYS = {
+    "reviewer_id", "reviewer", "key_id", "public_key_pem", "status",
+}
+REVIEW_SCOPE = "v0.2.0-independent-security-review"
+REVIEWER_ID = re.compile(r"[a-z0-9][a-z0-9._-]{2,63}\Z")
 
 
 class ReceiptError(ValueError):
@@ -94,6 +107,126 @@ def verify_review_receipt(
         "release_authorized": False,
         "publication_blockers": [
             "reviewer_identity_and_signature_not_machine_verified",
+            "explicit_owner_release_authorization_required",
+        ],
+    }
+
+
+def _load_registry_key(public_key_pem: str) -> tuple[Any, str]:
+    try:
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    except ImportError as exc:  # pragma: no cover - exercised in clean-wheel subprocess
+        raise ReceiptError(
+            "signed receipt verification requires `python -m pip install 'agnxiv[sign]'`"
+        ) from exc
+    try:
+        key = serialization.load_pem_public_key(public_key_pem.encode("ascii"))
+    except (TypeError, ValueError, UnicodeEncodeError) as exc:
+        raise ReceiptError("reviewer public key PEM") from exc
+    require(isinstance(key, Ed25519PublicKey), "reviewer public key is not Ed25519")
+    raw = key.public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    )
+    return key, hashlib.sha256(raw).hexdigest()
+
+
+def _verify_registry(
+    handoff: dict[str, Any], registry: dict[str, Any]
+) -> dict[str, tuple[dict[str, Any], Any]]:
+    require(set(registry) == REGISTRY_KEYS, "reviewer registry field closure")
+    require(
+        registry.get("schema") == "agnxiv.independent-security-reviewer-registry/1",
+        "reviewer registry schema",
+    )
+    body = dict(registry)
+    claimed = body.pop("content_sha256")
+    require(
+        isinstance(claimed, str)
+        and HEX64.fullmatch(claimed) is not None
+        and hashlib.sha256(canonical(body)).hexdigest() == claimed,
+        "reviewer registry digest",
+    )
+    require(
+        registry.get("handoff_content_sha256") == handoff.get("content_sha256"),
+        "reviewer registry handoff binding",
+    )
+    require(registry.get("review_scope") == REVIEW_SCOPE, "reviewer registry scope")
+    reviewers = registry.get("reviewers")
+    require(isinstance(reviewers, list) and bool(reviewers), "reviewer registry entries")
+    by_id: dict[str, tuple[dict[str, Any], Any]] = {}
+    key_ids: set[str] = set()
+    for reviewer in reviewers:
+        require(isinstance(reviewer, dict) and set(reviewer) == REVIEWER_KEYS, "reviewer entry")
+        reviewer_id = reviewer.get("reviewer_id")
+        name = reviewer.get("reviewer")
+        key_id = reviewer.get("key_id")
+        public_key_pem = reviewer.get("public_key_pem")
+        require(
+            isinstance(reviewer_id, str) and REVIEWER_ID.fullmatch(reviewer_id) is not None,
+            "reviewer id",
+        )
+        require(isinstance(name, str) and name.strip() == name and bool(name), "reviewer name")
+        require(
+            isinstance(key_id, str) and HEX64.fullmatch(key_id) is not None,
+            "reviewer key id",
+        )
+        require(isinstance(public_key_pem, str), "reviewer public key")
+        require(reviewer.get("status") in {"active", "revoked"}, "reviewer status")
+        key, computed_key_id = _load_registry_key(public_key_pem)
+        require(computed_key_id == key_id, "reviewer public-key identifier")
+        require(reviewer_id not in by_id, "duplicate reviewer id")
+        require(key_id not in key_ids, "duplicate reviewer key id")
+        by_id[reviewer_id] = (reviewer, key)
+        key_ids.add(key_id)
+    return by_id
+
+
+def verify_signed_review_receipt(
+    handoff: dict[str, Any], receipt: dict[str, Any], registry: dict[str, Any]
+) -> dict[str, Any]:
+    """Authenticate a closed receipt against a content-bound reviewer registry."""
+    require(set(receipt) == SIGNED_RECEIPT_KEYS, "signed receipt field closure")
+    require(
+        receipt.get("schema") == "agnxiv.independent-security-review-receipt/2",
+        "signed receipt schema",
+    )
+    structural = {key: receipt[key] for key in RECEIPT_KEYS}
+    structural["schema"] = "agnxiv.independent-security-review-receipt/1"
+    verify_review_receipt(handoff, structural)
+    reviewers = _verify_registry(handoff, registry)
+    reviewer_id = receipt.get("reviewer_id")
+    require(isinstance(reviewer_id, str) and reviewer_id in reviewers, "registered reviewer")
+    reviewer, public_key = reviewers[reviewer_id]
+    require(reviewer["status"] == "active", "reviewer key is not active")
+    require(receipt.get("reviewer") == reviewer["reviewer"], "reviewer name binding")
+    require(receipt.get("reviewer_key_id") == reviewer["key_id"], "reviewer key binding")
+    encoded_signature = receipt.get("signature")
+    require(isinstance(encoded_signature, str), "receipt signature")
+    try:
+        signature = base64.b64decode(encoded_signature, validate=True)
+    except (ValueError, base64.binascii.Error) as exc:
+        raise ReceiptError("receipt signature encoding") from exc
+    require(len(signature) == 64, "receipt signature length")
+    body = dict(receipt)
+    body.pop("signature")
+    try:
+        public_key.verify(signature, canonical(body))
+    except Exception as exc:  # cryptography raises InvalidSignature without stable text
+        raise ReceiptError("receipt signature verification") from exc
+    return {
+        "schema": "agnxiv.independent-security-review-receipt-decision/2",
+        "receipt_structurally_accepted": True,
+        "receipt_signature_verified": True,
+        "reviewer_registry_bound": True,
+        "reviewer_id": reviewer_id,
+        "reviewer_key_id": reviewer["key_id"],
+        "review_decision": receipt["decision"],
+        "candidate_commit": handoff["candidate_commit"],
+        "release_authorized": False,
+        "publication_blockers": [
+            "reviewer_registry_provenance_and_real_world_independence_not_established",
             "explicit_owner_release_authorization_required",
         ],
     }

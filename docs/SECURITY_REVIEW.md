@@ -71,3 +71,12 @@ adversarial classifications and both controls exactly, writes decisions
 atomically, refuses overwrite, and retains `release_authorized=false`. This
 improves reviewer usability; it does not constitute or authenticate the review.
 See `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.
+
+The optional `agnxiv verify-signed-review-receipt` command now authenticates
+the exact receipt body against a closed, content-addressed reviewer registry
+and an active Ed25519 key. Cross-reviewer replay, revoked keys, body mutation,
+duplicate identities, and malformed registries fail closed across the frozen
+1,024-case matrix. This proves only possession of a registry-listed key. It
+does not establish who controls the key, independent registry governance,
+reviewer competence, review correctness, or publication authority. See
+`docs/V020_SIGNED_REVIEW_RECEIPT_GATE_RESULT.md`.

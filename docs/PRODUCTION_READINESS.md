@@ -50,6 +50,13 @@ Production grade means the system remains scientifically conservative and operat
   classification on the frozen 1,024-case matrix, passes a clean-wheel
   consumer test, and cannot authorize release. See
   `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.
+- [x] The installed wheel can authenticate a signed receipt against an exact,
+  handoff-bound reviewer registry and Ed25519 key while remaining fail-closed.
+  A frozen 1,024-case matrix has zero false passes, source/wheel decisions are
+  byte-identical, and missing signing dependencies produce an atomic refusal.
+  This proves key possession only; real registry governance, reviewer
+  independence, the human review, and owner authorization remain pending. See
+  `docs/V020_SIGNED_REVIEW_RECEIPT_GATE_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.

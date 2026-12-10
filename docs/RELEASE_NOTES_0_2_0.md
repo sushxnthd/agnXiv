@@ -43,6 +43,10 @@ audit record.
 - `agnxiv verify-review-receipt` validates a commit-bound independent-review
   receipt offline and exports a durable fail-closed decision. Structural
   acceptance never authorizes release.
+- `agnxiv verify-signed-review-receipt` additionally binds a versioned receipt
+  to an exact content-addressed reviewer registry and Ed25519 key. It requires
+  the `sign` extra, rejects revoked or replayed identities, and still cannot
+  authorize release or establish real-world reviewer independence.
 - Public distributions are bound to the exact release commit and audit-record
   hashes in `agnxiv-v0.2.0-release-manifest.json`.
 

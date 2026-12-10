@@ -1,0 +1,28 @@
+{
+  "schema": "agnxiv.v020-signed-review-receipt-gate-result/1",
+  "status": "passed",
+  "protocol_commit": "289af68d3015109b4466b0b66f2740520a163c9a",
+  "attack_cases": 1024,
+  "attack_families": 32,
+  "false_passes": 0,
+  "valid_controls": 2,
+  "false_rejects": 0,
+  "independent_checker_disagreements": 0,
+  "sealed_cases": 5,
+  "source_wheel_decisions_byte_identical": true,
+  "missing_sign_extra_failed_closed": true,
+  "full_tests": 439,
+  "stress_sha256": "b9e01de9cec8ef5f97965ce955eb98b8f25c1085555721934a4d7224ec3cf71a",
+  "audit_sha256": "7d8b8b9e21315ec749f6e3220dd487759191a34802f53b6db2c51ea1de63f23e",
+  "wheel_sha256": "6b72dcd16f34c376c55e33477ba7ec803b2ab18f50aece73d82f64217e41f1b8",
+  "accepted_decision_sha256": "19227da341f6a15e08fc65571e06bcf244246eeab404ca123c5b072e46fdaebe",
+  "replay_rejection_sha256": "5bfcf86ae254a8afe72346c051e7b63da829996277479fba47b89f2a7cb8358d",
+  "missing_extra_decision_sha256": "30579a935bc6acbaacdd25b289d900c0d1ac6f31e3f8477ef1d68ccc59b47774",
+  "release_authorized": false,
+  "limitations": [
+    "test reviewer keys do not establish a real reviewer identity",
+    "registry provenance and real-world independence remain external",
+    "a valid signature proves key possession over exact bytes, not review correctness",
+    "explicit owner release authorization remains required"
+  ]
+}

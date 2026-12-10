@@ -21,6 +21,12 @@ not claims about the existing public artifact.
 
 ### Release verification
 
+- The installed CLI now exposes `agnxiv verify-signed-review-receipt`, which
+  authenticates an exact receipt against a handoff-bound reviewer registry and
+  Ed25519 key. Its frozen 1,024-case matrix has zero false passes and the clean
+  wheel matches source decisions byte-for-byte. It proves key possession, not
+  real-world independence or release authority.
+
 - The installed CLI now exposes `agnxiv verify-review-receipt`, allowing an
   external reviewer to validate the exact candidate/handoff/bundle/checklist
   bindings and atomically export a fail-closed decision without Docker,
@@ -69,6 +75,9 @@ not a claim that v0.2.0 has been tagged or published.
   measurement and an exportable JSON audit record.
 - `agnxiv verify-review-receipt` exposes the independent-review handoff gate
   through the installed wheel while retaining explicit owner authorization.
+- `agnxiv verify-signed-review-receipt` adds optional registry-bound Ed25519
+  authentication while preserving external reviewer-governance and owner
+  authorization blockers.
 - Setup failures are exported before repository download or scientific
   execution, while conservative scientific abstentions remain successful
   completed workflows.

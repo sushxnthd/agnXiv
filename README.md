@@ -135,6 +135,18 @@ This validates structural and digest bindings only. Even an accepted receipt
 keeps `release_authorized=false`; reviewer identity and explicit owner release
 authorization remain separate gates.
 
+With the signing extra installed, a reviewer can also authenticate key
+possession against a content-bound registry:
+
+    python -m pip install "agnxiv[sign]"
+    agnxiv verify-signed-review-receipt \
+      handoff.json signed-receipt.json reviewer-registry.json \
+      --output signed-review-decision.json
+
+This verifies exact bytes and a registry-listed Ed25519 key. It does not prove
+real-world identity, independence, competence, or review correctness, and it
+cannot authorize release.
+
 Run one pinned external paper/repository workflow and export its complete audit record:
 
     agnxiv verify-external \
