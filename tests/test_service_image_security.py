@@ -20,6 +20,16 @@ def test_service_image_keeps_digest_pin_and_repairs_observed_os_cves() -> None:
         "libpam0g",
         "libzstd1",
         "zlib1g",
+        "bsdutils",
+        "libblkid1",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "mount",
+        "util-linux",
+        "util-linux-extra",
+        "libc-bin",
+        "libc6",
     )
     for package in required_packages:
         assert package in dockerfile
@@ -29,6 +39,8 @@ def test_service_image_keeps_digest_pin_and_repairs_observed_os_cves() -> None:
     assert dockerfile.count("1.5.2-6+deb12u3") == 4
     assert dockerfile.count("1.5.4+dfsg2-5+deb12u1") == 1
     assert dockerfile.count("1:1.2.13.dfsg-1+deb12u1") == 1
+    assert dockerfile.count("2.38.1-5+deb12u4") == 8
+    assert dockerfile.count("2.36-9+deb12u15") == 2
     assert "rm -rf /var/lib/apt/lists/*" in dockerfile
 
 
@@ -53,5 +65,15 @@ def test_service_image_scan_policy_is_not_weakened() -> None:
         "libpam0g",
         "libzstd1",
         "zlib1g",
+        "bsdutils",
+        "libblkid1",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "mount",
+        "util-linux",
+        "util-linux-extra",
+        "libc-bin",
+        "libc6",
     ):
         assert package in workflow
