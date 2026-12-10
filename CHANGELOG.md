@@ -21,6 +21,12 @@ not claims about the existing public artifact.
 
 ### Release verification
 
+- The installed CLI now exposes `agnxiv verify-review-receipt`, allowing an
+  external reviewer to validate the exact candidate/handoff/bundle/checklist
+  bindings and atomically export a fail-closed decision without Docker,
+  network access, or a source checkout. The frozen 1,024-case matrix retains
+  zero false passes, and accepted receipts cannot authorize publication.
+
 - The exact v0.2.0 candidate now has a reproducible final machine-readiness
   packet binding all 17 successful workflows, three downloaded hosted
   artifacts, exact package bytes, and a closed offline wheelhouse. Independent
@@ -61,6 +67,8 @@ not a claim that v0.2.0 has been tagged or published.
 - `agnxiv verify-external` provides one stable command for a pinned public
   arXiv manuscript and GitHub repository, from intake through sandboxed
   measurement and an exportable JSON audit record.
+- `agnxiv verify-review-receipt` exposes the independent-review handoff gate
+  through the installed wheel while retaining explicit owner authorization.
 - Setup failures are exported before repository download or scientific
   execution, while conservative scientific abstentions remain successful
   completed workflows.

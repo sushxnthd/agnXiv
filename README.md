@@ -125,6 +125,16 @@ Before any sandboxed run, verify the local prerequisites explicitly:
 
     agnxiv doctor
 
+An independent security reviewer can validate a commit-bound handoff receipt
+offline, without Docker or a source checkout:
+
+    agnxiv verify-review-receipt handoff.json receipt.json \
+      --output review-decision.json
+
+This validates structural and digest bindings only. Even an accepted receipt
+keeps `release_authorized=false`; reviewer identity and explicit owner release
+authorization remain separate gates.
+
 Run one pinned external paper/repository workflow and export its complete audit record:
 
     agnxiv verify-external \

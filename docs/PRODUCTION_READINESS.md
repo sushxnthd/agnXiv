@@ -45,6 +45,11 @@ Production grade means the system remains scientifically conservative and operat
   the machine handoff gap only; reviewer identity/signature verification and
   the actual human review remain pending. See
   `docs/V020_INDEPENDENT_SECURITY_REVIEW_HANDOFF_RESULT.md`.
+- [x] The review receipt boundary is available from the installed wheel as an
+  offline, atomic, overwrite-refusing CLI command. It preserves exact
+  classification on the frozen 1,024-case matrix, passes a clean-wheel
+  consumer test, and cannot authorize release. See
+  `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.

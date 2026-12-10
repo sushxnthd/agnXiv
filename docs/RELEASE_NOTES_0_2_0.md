@@ -40,6 +40,9 @@ audit record.
   resolution, sandboxed execution, evidence bundling, conservative verdict,
   and an exportable JSON audit record in one command.
 - Setup failures are exported before scientific execution.
+- `agnxiv verify-review-receipt` validates a commit-bound independent-review
+  receipt offline and exports a durable fail-closed decision. Structural
+  acceptance never authorizes release.
 - Public distributions are bound to the exact release commit and audit-record
   hashes in `agnxiv-v0.2.0-release-manifest.json`.
 

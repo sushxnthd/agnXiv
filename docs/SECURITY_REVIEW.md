@@ -64,3 +64,10 @@ scope, checklist, and authorization substitutions; an accepted receipt still
 cannot authorize release. The handoff is logistics and integrity tooling, not
 evidence that an independent reviewer has examined or approved the system. See
 `docs/V020_INDEPENDENT_SECURITY_REVIEW_HANDOFF_RESULT.md`.
+
+The same closed receipt contract is now exposed by the installable CLI through
+`agnxiv verify-review-receipt`. The installed-wheel gate reproduces all 1,024
+adversarial classifications and both controls exactly, writes decisions
+atomically, refuses overwrite, and retains `release_authorized=false`. This
+improves reviewer usability; it does not constitute or authenticate the review.
+See `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.

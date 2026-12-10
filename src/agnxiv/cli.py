@@ -19,6 +19,7 @@ from .claims import extract_claims_from_pdf, extract_quantitative_claims
 from .models import Claim, Observation, VerificationPolicy
 from .pipeline import inspect_project, verify_with_command
 from .preprint import parse_arxiv_reference
+from .review import ReceiptError, verify_review_receipt
 from .spec import execute_verification_spec
 from .statement import (
     AttestationSignatureError,
@@ -175,6 +176,36 @@ def doctor_command() -> None:
     typer.echo(json.dumps(readiness, indent=2))
     if not readiness["ready"]:
         raise typer.Exit(code=2)
+
+
+@app.command("verify-review-receipt")
+def verify_review_receipt_command(
+    handoff: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    receipt: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    output: Annotated[Path, typer.Option(dir_okay=False, help="New JSON decision path.")],
+) -> None:
+    """Validate an independent-review receipt and export a fail-closed decision."""
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing decision")
+    try:
+        handoff_value = json.loads(handoff.read_text(encoding="utf-8"))
+        receipt_value = json.loads(receipt.read_text(encoding="utf-8"))
+        if not isinstance(handoff_value, dict) or not isinstance(receipt_value, dict):
+            raise ReceiptError("handoff and receipt must be JSON objects")
+        decision = verify_review_receipt(handoff_value, receipt_value)
+    except (OSError, json.JSONDecodeError, ReceiptError) as exc:
+        decision = {
+            "schema": "agnxiv.independent-security-review-receipt-decision/1",
+            "receipt_structurally_accepted": False,
+            "review_decision": None,
+            "release_authorized": False,
+            "error": str(exc),
+        }
+        _write_export(output, decision)
+        typer.echo(json.dumps(decision, sort_keys=True))
+        raise typer.Exit(code=2) from exc
+    _write_export(output, decision)
+    typer.echo(json.dumps(decision, sort_keys=True))
 
 
 @app.command("verify-external")
