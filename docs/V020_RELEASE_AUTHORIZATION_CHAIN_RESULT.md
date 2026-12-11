@@ -6,7 +6,7 @@ Status: **the deterministic chain and release-path enforcement passed; no real
 review, authorization, tag, release, merge, or deployment occurred**.
 
 Frozen protocol commit:
-`c489f2dec3e41cc86c2c3ed25ee8f98021653f55`.
+`baed8ed4f7db5d5504da0b90cc5be40d381d73fc`.
 
 ## Preserved negative result
 
@@ -61,9 +61,9 @@ release remains blocked.
 - all 472 repository tests passed.
 
 The compressed stress corpus SHA-256 is
-`58d83028cd3a0b8308a33d983c17953266a5990623b44bb9ae69eba7209f4f90`.
+`7ffc3645fbcdbd85de06f986c944ce97b6db70272b47c7aa5670fd65eb5fc530`.
 The audit record SHA-256 is
-`dcb1e2bd957fd88509523064905beee975d7fe0266786a6c3809102369172612`.
+`aae284328cb33a22e2931b166c33d489e83a9861164fa22cbd0ce95f8b440540`.
 
 ## Significance, competition, and limitations
 

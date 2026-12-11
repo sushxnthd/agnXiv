@@ -19,7 +19,7 @@ from agnxiv.review import (
     verify_review_governance_authorization,
 )
 
-PROTOCOL_COMMIT = "c489f2dec3e41cc86c2c3ed25ee8f98021653f55"
+PROTOCOL_COMMIT = "baed8ed4f7db5d5504da0b90cc5be40d381d73fc"
 EVALUATION_TIME = "2026-12-11T09:30:00Z"
 
 
