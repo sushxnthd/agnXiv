@@ -150,6 +150,21 @@ being checked. This verifies exact bytes and a registry-listed Ed25519 key. It
 does not prove real-world identity, independence, competence, or review
 correctness, and it cannot authorize release.
 
+After all non-owner review blockers have been independently resolved, a
+release owner can produce a separately anchored, expiring authorization for
+one exact approved decision:
+
+    agnxiv verify-owner-release-authorization \
+      signed-review-decision.json owner-authorization.json owner-public-key.pem \
+      --expected-owner-key-id <protected-owner-key-sha256> \
+      --expected-owner-id <protected-owner-id> \
+      --output owner-release-decision.json
+
+The command refuses review decisions that still retain reviewer-independence
+or registry-governance blockers. Fixture approvals and keys in this repository
+do not authorize a real release; protected owner identity/key provisioning and
+an actual owner-signed decision remain external requirements.
+
 Run one pinned external paper/repository workflow and export its complete audit record:
 
     agnxiv verify-external \

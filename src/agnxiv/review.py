@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import re
+from datetime import UTC, datetime
 from typing import Any
 
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
@@ -30,6 +31,21 @@ REVIEWER_KEYS = {
 }
 REVIEW_SCOPE = "v0.2.0-independent-security-review"
 REVIEWER_ID = re.compile(r"[a-z0-9][a-z0-9._-]{2,63}\Z")
+OWNER_ID = re.compile(r"[a-z0-9][a-z0-9._-]{2,63}\Z")
+SIGNED_REVIEW_DECISION_KEYS = {
+    "schema", "receipt_structurally_accepted", "receipt_signature_verified",
+    "reviewer_registry_bound", "reviewer_registry_sha256", "reviewer_id",
+    "reviewer_key_id", "review_decision", "candidate_commit",
+    "release_authorized", "publication_blockers",
+}
+OWNER_AUTHORIZATION_KEYS = {
+    "schema", "version", "candidate_commit", "review_decision_sha256",
+    "reviewer_registry_sha256", "release_tag", "action", "owner_id",
+    "owner_key_id", "authorized_at", "expires_at", "signature",
+}
+OWNER_AUTHORIZATION_REQUIRED_BLOCKERS = [
+    "explicit_owner_release_authorization_required",
+]
 
 
 class ReceiptError(ValueError):
@@ -247,4 +263,160 @@ def verify_signed_review_receipt(
             "reviewer_real_world_independence_not_established",
             "explicit_owner_release_authorization_required",
         ],
+    }
+
+
+def _parse_utc_timestamp(value: object, field: str) -> datetime:
+    require(isinstance(value, str) and value.endswith("Z"), f"{field} timestamp")
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise ReceiptError(f"{field} timestamp") from exc
+    require(
+        parsed.tzinfo is not None
+        and parsed.utcoffset() == UTC.utcoffset(parsed),
+        f"{field} timestamp",
+    )
+    return parsed
+
+
+def verify_owner_release_authorization(
+    review_decision: dict[str, Any],
+    authorization: dict[str, Any],
+    owner_public_key_pem: str,
+    expected_owner_key_id: str | None,
+    expected_owner_id: str | None,
+    evaluation_time_utc: str | None = None,
+) -> dict[str, Any]:
+    """Verify a separately anchored owner signature over an approved review."""
+    require(
+        set(review_decision) == SIGNED_REVIEW_DECISION_KEYS,
+        "review decision field closure",
+    )
+    require(
+        review_decision.get("schema")
+        == "agnxiv.independent-security-review-receipt-decision/2",
+        "review decision schema",
+    )
+    require(
+        review_decision.get("receipt_structurally_accepted") is True,
+        "review receipt acceptance",
+    )
+    require(
+        review_decision.get("receipt_signature_verified") is True,
+        "review receipt signature",
+    )
+    require(
+        review_decision.get("reviewer_registry_bound") is True,
+        "reviewer registry binding",
+    )
+    require(review_decision.get("review_decision") == "approved", "review approval")
+    require(
+        review_decision.get("release_authorized") is False,
+        "review decision authorization boundary",
+    )
+    require(
+        review_decision.get("publication_blockers")
+        == OWNER_AUTHORIZATION_REQUIRED_BLOCKERS,
+        "unresolved publication blockers",
+    )
+    reviewer_id = review_decision.get("reviewer_id")
+    reviewer_key_id = review_decision.get("reviewer_key_id")
+    require(
+        isinstance(reviewer_id, str) and REVIEWER_ID.fullmatch(reviewer_id) is not None,
+        "reviewer id",
+    )
+    require(
+        isinstance(reviewer_key_id, str) and HEX64.fullmatch(reviewer_key_id) is not None,
+        "reviewer key id",
+    )
+    candidate_commit = review_decision.get("candidate_commit")
+    registry_digest = review_decision.get("reviewer_registry_sha256")
+    require(
+        isinstance(candidate_commit, str)
+        and re.fullmatch(r"[0-9a-f]{40}", candidate_commit) is not None,
+        "review candidate commit",
+    )
+    require(
+        isinstance(registry_digest, str) and HEX64.fullmatch(registry_digest) is not None,
+        "reviewer registry digest",
+    )
+    require(
+        set(authorization) == OWNER_AUTHORIZATION_KEYS,
+        "owner authorization field closure",
+    )
+    require(
+        authorization.get("schema") == "agnxiv.owner-release-authorization/1",
+        "owner authorization schema",
+    )
+    require(authorization.get("version") == "0.2.0", "release version")
+    require(authorization.get("release_tag") == "v0.2.0", "release tag")
+    require(
+        authorization.get("action") == "authorize-public-release",
+        "release action",
+    )
+    require(
+        authorization.get("candidate_commit") == candidate_commit,
+        "owner candidate binding",
+    )
+    require(
+        authorization.get("reviewer_registry_sha256") == registry_digest,
+        "owner reviewer-registry binding",
+    )
+    review_sha256 = hashlib.sha256(canonical(review_decision)).hexdigest()
+    require(
+        authorization.get("review_decision_sha256") == review_sha256,
+        "owner review-decision binding",
+    )
+    require(
+        isinstance(expected_owner_key_id, str)
+        and HEX64.fullmatch(expected_owner_key_id) is not None,
+        "expected owner key id",
+    )
+    require(
+        isinstance(expected_owner_id, str)
+        and OWNER_ID.fullmatch(expected_owner_id) is not None,
+        "expected owner id",
+    )
+    require(authorization.get("owner_id") == expected_owner_id, "owner identity binding")
+    public_key, computed_key_id = _load_registry_key(owner_public_key_pem)
+    require(computed_key_id == expected_owner_key_id, "owner trust anchor mismatch")
+    require(authorization.get("owner_key_id") == computed_key_id, "owner key binding")
+    authorized_at = _parse_utc_timestamp(authorization.get("authorized_at"), "authorized_at")
+    expires_at = _parse_utc_timestamp(authorization.get("expires_at"), "expires_at")
+    now = (
+        _parse_utc_timestamp(evaluation_time_utc, "evaluation_time")
+        if evaluation_time_utc is not None
+        else datetime.now(UTC)
+    )
+    require(authorized_at < expires_at, "authorization time ordering")
+    require(authorized_at <= now, "authorization from the future")
+    require(now < expires_at, "authorization expired")
+    signature_text = authorization.get("signature")
+    require(isinstance(signature_text, str), "owner signature")
+    try:
+        signature = base64.b64decode(signature_text, validate=True)
+    except (ValueError, base64.binascii.Error) as exc:
+        raise ReceiptError("owner signature encoding") from exc
+    require(len(signature) == 64, "owner signature length")
+    signed = dict(authorization)
+    signed.pop("signature")
+    try:
+        public_key.verify(signature, canonical(signed))
+    except Exception as exc:
+        raise ReceiptError("owner signature verification") from exc
+    return {
+        "schema": "agnxiv.owner-release-decision/1",
+        "review_decision_sha256": review_sha256,
+        "candidate_commit": candidate_commit,
+        "reviewer_registry_sha256": registry_digest,
+        "reviewer_id": reviewer_id,
+        "reviewer_key_id": reviewer_key_id,
+        "release_tag": "v0.2.0",
+        "owner_id": expected_owner_id,
+        "owner_key_id": computed_key_id,
+        "authorized_at": authorization["authorized_at"],
+        "expires_at": authorization["expires_at"],
+        "release_authorized": True,
+        "publication_blockers": [],
     }

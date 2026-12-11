@@ -1,0 +1,12 @@
+{
+  "accepted_attacks": 0,
+  "accepted_controls": 2,
+  "attack_cases_checked": 384,
+  "checker_disagreements": 0,
+  "fixture_authorization_only": true,
+  "primary_imported": false,
+  "real_release_authorized": false,
+  "schema": "agnxiv.v020-owner-release-authorization-audit/1",
+  "status": "passed",
+  "valid_controls_checked": 2
+}

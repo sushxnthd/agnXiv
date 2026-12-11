@@ -83,3 +83,14 @@ registry-listed key. It does not establish protected commitment governance,
 who controls the key, reviewer competence or independence, review correctness,
 or publication authority. See
 `docs/V020_REVIEW_REGISTRY_TRUST_ANCHOR_RESULT.md`.
+
+The optional `agnxiv verify-owner-release-authorization` command adds the
+separate owner-decision layer. It requires protected expected owner identity
+and raw-key digest inputs, binds the exact approved review, candidate,
+registry, tag, and action, enforces an expiring UTC window, writes atomically,
+and refuses any review that retains non-owner publication blockers. Its frozen
+384-attack matrix has zero false passes and the zero-production-import checker
+has zero classification disagreements. This validates a format and verifier,
+not the fixture identities or keys; PR #50 still has no real independent
+review or owner release authorization. See
+`docs/V020_OWNER_RELEASE_AUTHORIZATION_RESULT.md`.

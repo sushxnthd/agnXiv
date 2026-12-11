@@ -35,8 +35,11 @@ hold:
 - the review decision has the exact v2 schema and field closure;
 - receipt signature and reviewer-registry binding are true;
 - the review decision is `approved`;
-- its candidate commit and reviewer-registry digest are valid lowercase
-  SHA-256 values;
+- its only remaining publication blocker is the explicit owner authorization
+  required by this gate; unresolved reviewer-independence or registry-governance
+  blockers make the decision ineligible;
+- its candidate commit is a valid lowercase 40-hex Git object ID and its
+  reviewer-registry digest is a valid lowercase SHA-256 value;
 - the owner authorization has exact field closure and schema;
 - it binds the canonical SHA-256 of the entire review decision, candidate
   commit, reviewer-registry digest, version `0.2.0`, tag `v0.2.0`, and exact
@@ -90,3 +93,13 @@ owner-signed authorization remain external actions.
 Any accepted attack kills the gate. Preserve the first counterexample and keep
 publication blocked. Do not weaken field closure, trust-root separation,
 decision binding, expiry, or signature requirements to make controls pass.
+
+## Pre-outcome safety clarification
+
+Before running the frozen matrix, implementation review found that accepting a
+review decision which explicitly retained reviewer-independence or
+registry-governance blockers would let an owner signature erase unrelated
+unresolved risk. The eligibility condition above was therefore tightened
+before any outcome was generated. This is a conservative restriction, not a
+rescue of a failed test; the original 12-family, 384-attack matrix and stopping
+rule are unchanged.

@@ -49,6 +49,11 @@ audit record.
   `--expected-registry-sha256` commitment, rejects revoked, substituted, or
   replayed identities, and still cannot authorize release or establish
   real-world reviewer independence.
+- `agnxiv verify-owner-release-authorization` verifies a separately anchored,
+  expiring owner signature over one exact eligible review decision and release
+  action. It refuses decisions with unresolved reviewer-independence or
+  registry-governance blockers. Repository fixtures are verification controls,
+  not release authorization.
 - Public distributions are bound to the exact release commit and audit-record
   hashes in `agnxiv-v0.2.0-release-manifest.json`.
 

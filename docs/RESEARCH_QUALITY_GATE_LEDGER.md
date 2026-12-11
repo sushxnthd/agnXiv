@@ -4,6 +4,26 @@ This ledger records the current significance, competitive, and evidence gates
 for agnXiv's single active v0.2.0 validation/production kernel. It is cumulative;
 the status changes only when durable evidence changes the assessment.
 
+## 2026-12-11 — owner-signed release-authorization format
+
+| Gate | Status | Current evidence | Consequence / next decisive test |
+|---|---|---|---|
+| Significance | PASS (bounded release-safety consequence) | The installed gate binds owner identity/key, exact eligible review, candidate, registry, tag/action and expiry; 0/384 attacks passed and 2/2 fixture controls passed. See `docs/V020_OWNER_RELEASE_AUTHORIZATION_RESULT.md`. | The audit record can now express the final owner decision without a self-selected trust root. Value is integration safety, not cryptographic novelty. |
+| Competitive | PASS for narrow signed-metadata semantics; UNKNOWN externally | The design meets established verifier-side trust-root, signed-metadata, expiry and exact-artifact-binding practice represented by TUF, Sigstore and SLSA. | Do not claim category leadership. A real independently governed review and protected owner-key workflow remain the competitive and operational test. |
+| Evidence | PASS for frozen deterministic scope; FAIL/UNKNOWN for real authorization | Frozen protocol `f939ed81c65e5a08c57e5e4c5137ebdd303ee9a1`; 0/384 false passes, 0/2 false rejects, zero-import agreement on all 386 rows, source/wheel valid and refusal byte parity, 459/459 repository tests, and explicit fixture-only classification. | Obtain real human review, resolve all non-owner blockers, then have the actual owner sign the exact reviewed candidate through protected configuration. Do not substitute repository fixtures. |
+
+### Strongest counterexamples and rival explanations
+
+- **Pre-outcome counterexample closed:** a valid owner signature over a review
+  that still declared reviewer-independence or registry-governance blockers
+  could otherwise erase unrelated risk. Such decisions are now ineligible.
+- **Remaining counterexample:** compromise or unauthorized change of protected
+  owner identity/key configuration can still validate an attacker-controlled
+  authorization.
+- **Remaining external confounders:** owner identity, key custody, intent,
+  reviewer independence, review correctness, and governance are not
+  established by deterministic fixture controls.
+
 ## 2026-12-11 — reviewer-registry trust anchor
 
 | Gate | Status | Current evidence | Consequence / next decisive test |

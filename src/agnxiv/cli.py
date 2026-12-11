@@ -19,7 +19,12 @@ from .claims import extract_claims_from_pdf, extract_quantitative_claims
 from .models import Claim, Observation, VerificationPolicy
 from .pipeline import inspect_project, verify_with_command
 from .preprint import parse_arxiv_reference
-from .review import ReceiptError, verify_review_receipt, verify_signed_review_receipt
+from .review import (
+    ReceiptError,
+    verify_owner_release_authorization,
+    verify_review_receipt,
+    verify_signed_review_receipt,
+)
 from .spec import execute_verification_spec
 from .statement import (
     AttestationSignatureError,
@@ -245,6 +250,73 @@ def verify_signed_review_receipt_command(
             "reviewer_registry_sha256": None,
             "review_decision": None,
             "release_authorized": False,
+            "error": str(exc),
+        }
+        _write_export(output, decision)
+        typer.echo(json.dumps(decision, sort_keys=True))
+        raise typer.Exit(code=2) from exc
+    _write_export(output, decision)
+    typer.echo(json.dumps(decision, sort_keys=True))
+
+
+@app.command("verify-owner-release-authorization")
+def verify_owner_release_authorization_command(
+    review_decision: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    authorization: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    owner_public_key: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    output: Annotated[
+        Path, typer.Option(dir_okay=False, help="New JSON release-decision path.")
+    ],
+    expected_owner_key_id: Annotated[
+        str | None,
+        typer.Option(help="Required protected SHA-256 commitment for the owner key."),
+    ] = None,
+    expected_owner_id: Annotated[
+        str | None,
+        typer.Option(help="Required protected owner identifier."),
+    ] = None,
+    evaluation_time_utc: Annotated[
+        str | None,
+        typer.Option(help="Optional explicit UTC time for deterministic audit."),
+    ] = None,
+) -> None:
+    """Verify an owner signature over one exact approved review decision."""
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing decision")
+    try:
+        review_value = json.loads(review_decision.read_text(encoding="utf-8"))
+        authorization_value = json.loads(authorization.read_text(encoding="utf-8"))
+        if not isinstance(review_value, dict) or not isinstance(authorization_value, dict):
+            raise ReceiptError("review decision and authorization must be JSON objects")
+        decision = verify_owner_release_authorization(
+            review_value,
+            authorization_value,
+            owner_public_key.read_text(encoding="utf-8"),
+            expected_owner_key_id,
+            expected_owner_id,
+            evaluation_time_utc,
+        )
+    except (OSError, json.JSONDecodeError, ReceiptError) as exc:
+        decision = {
+            "schema": "agnxiv.owner-release-decision/1",
+            "review_decision_sha256": None,
+            "candidate_commit": None,
+            "reviewer_registry_sha256": None,
+            "reviewer_id": None,
+            "reviewer_key_id": None,
+            "release_tag": "v0.2.0",
+            "owner_id": None,
+            "owner_key_id": None,
+            "authorized_at": None,
+            "expires_at": None,
+            "release_authorized": False,
+            "publication_blockers": ["valid_owner_release_authorization_required"],
             "error": str(exc),
         }
         _write_export(output, decision)

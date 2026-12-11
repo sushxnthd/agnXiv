@@ -21,6 +21,15 @@ not claims about the existing public artifact.
 
 ### Release verification
 
+- The installed CLI now exposes
+  `agnxiv verify-owner-release-authorization`, which verifies a separately
+  anchored, expiring Ed25519 owner signature over the exact approved review,
+  candidate, reviewer-registry digest, v0.2.0 tag, and release action. The
+  frozen gate accepts 0/384 attacks and 2/2 fixture controls with zero
+  independent-checker disagreements. It refuses decisions with unrelated
+  unresolved review blockers; fixture acceptance is not real release
+  authorization.
+
 - The signed-review gate now requires an independently supplied protected
   reviewer-registry commitment. A prospectively frozen falsification found
   that the previous self-anchored rule accepted 64/64 coherent registry
@@ -89,6 +98,9 @@ not a claim that v0.2.0 has been tagged or published.
   authentication and requires a verifier-side expected registry commitment,
   while preserving external reviewer-governance and owner-authorization
   blockers.
+- `agnxiv verify-owner-release-authorization` adds an atomic, overwrite-
+  refusing owner-decision export with independent key/identity trust anchors,
+  exact review binding, and expiry. No fixture key authorizes publication.
 - Setup failures are exported before repository download or scientific
   execution, while conservative scientific abstentions remain successful
   completed workflows.

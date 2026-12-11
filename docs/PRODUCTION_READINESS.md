@@ -59,6 +59,14 @@ Production grade means the system remains scientifically conservative and operat
   anchored key possession only; real commitment governance, reviewer
   independence, the human review, and owner authorization remain pending. See
   `docs/V020_REVIEW_REGISTRY_TRUST_ANCHOR_RESULT.md`.
+- [x] The installed wheel has a closed, expiring owner-authorization format
+  that separately anchors owner identity and Ed25519 key, binds the exact
+  approved review, candidate, registry, tag, and action, and refuses unrelated
+  unresolved review blockers. The frozen matrix accepts 0/384 attacks and 2/2
+  fixture controls with zero independent-checker disagreements. This closes
+  the machine format only; no real owner identity, protected key, intent, or
+  authorization has been supplied. See
+  `docs/V020_OWNER_RELEASE_AUTHORIZATION_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.
@@ -102,6 +110,9 @@ All P0 items must be true before calling the hosted service production-grade.
   protected configuration with independently governed rollback-resistant
   change control; implementing the comparison does not establish that trust
   boundary.
+- [ ] A protected owner identity and Ed25519 key commitment are provisioned
+  through governed release configuration, and the real owner signs one exact,
+  eligible reviewed candidate. Fixture controls do not satisfy this gate.
 - [x] Held-out false-pass validation includes 308 distinct external paper-level negative-control clusters with zero false passes and a one-sided 95% upper bound of 0.9679% (`research/results/external-false-pass-v1-2026-10-19.md`).
 - [x] Central-claim routing was validated on 86 disjoint held-out papers from two external metadata sources. Aggregate Recall@3 is 98.84% and Recall@5 is 100% against frozen author-metadata gold (`research/results/centrality-production-v1-2026-10-19.md`).
 - [x] Historical environment recovery exceeded its frozen threshold on a fresh disjoint SciCoQA slice: dependency-source classification 30/31 = 96.77% and dependency-only environment construction 7/8 = 87.5% (`research/results/historical-environment-v1-2026-10-19.md`).
