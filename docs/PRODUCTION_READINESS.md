@@ -51,12 +51,14 @@ Production grade means the system remains scientifically conservative and operat
   consumer test, and cannot authorize release. See
   `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.
 - [x] The installed wheel can authenticate a signed receipt against an exact,
-  handoff-bound reviewer registry and Ed25519 key while remaining fail-closed.
-  A frozen 1,024-case matrix has zero false passes, source/wheel decisions are
-  byte-identical, and missing signing dependencies produce an atomic refusal.
-  This proves key possession only; real registry governance, reviewer
+  independently expected, handoff-bound reviewer registry and Ed25519 key
+  while remaining fail-closed. A later coherent-substitution falsification
+  corrected the earlier self-anchored 1,024-case claim: the old rule accepted
+  64/64 coherent attacks, while the anchored rule accepts 0/128 attacks and
+  2/2 controls with independent-checker and clean-wheel agreement. This proves
+  anchored key possession only; real commitment governance, reviewer
   independence, the human review, and owner authorization remain pending. See
-  `docs/V020_SIGNED_REVIEW_RECEIPT_GATE_RESULT.md`.
+  `docs/V020_REVIEW_REGISTRY_TRUST_ANCHOR_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.
@@ -96,6 +98,10 @@ All P0 items must be true before calling the hosted service production-grade.
 - [ ] The expected observer-registry digest is provisioned through protected production configuration with independently governed change control; implementing the comparison does not establish that deployment trust boundary.
 - [ ] Independent gossip observers and their protected signing keys are deployed across separate administrative domains; the implemented gate alone does not establish global monitor coverage.
 - [ ] A real reviewer registry, independent key custody and revocation, reviewer-selection policy, and multi-party governance are deployed and externally audited; cryptographic registration does not establish scientific correctness.
+- [ ] The expected reviewer-registry commitment is provisioned through
+  protected configuration with independently governed rollback-resistant
+  change control; implementing the comparison does not establish that trust
+  boundary.
 - [x] Held-out false-pass validation includes 308 distinct external paper-level negative-control clusters with zero false passes and a one-sided 95% upper bound of 0.9679% (`research/results/external-false-pass-v1-2026-10-19.md`).
 - [x] Central-claim routing was validated on 86 disjoint held-out papers from two external metadata sources. Aggregate Recall@3 is 98.84% and Recall@5 is 100% against frozen author-metadata gold (`research/results/centrality-production-v1-2026-10-19.md`).
 - [x] Historical environment recovery exceeded its frozen threshold on a fresh disjoint SciCoQA slice: dependency-source classification 30/31 = 96.77% and dependency-only environment construction 7/8 = 87.5% (`research/results/historical-environment-v1-2026-10-19.md`).

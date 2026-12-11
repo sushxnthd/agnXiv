@@ -73,10 +73,13 @@ improves reviewer usability; it does not constitute or authenticate the review.
 See `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.
 
 The optional `agnxiv verify-signed-review-receipt` command now authenticates
-the exact receipt body against a closed, content-addressed reviewer registry
-and an active Ed25519 key. Cross-reviewer replay, revoked keys, body mutation,
-duplicate identities, and malformed registries fail closed across the frozen
-1,024-case matrix. This proves only possession of a registry-listed key. It
-does not establish who controls the key, independent registry governance,
-reviewer competence, review correctness, or publication authority. See
-`docs/V020_SIGNED_REVIEW_RECEIPT_GATE_RESULT.md`.
+the exact receipt body against an independently expected, closed,
+content-addressed reviewer registry and an active Ed25519 key. A 2026-12-11
+falsification showed that the prior self-anchored rule accepted 64/64 coherent
+registry substitutions and rollbacks despite the earlier mutation matrix's
+bounded zero-false-pass result. The repaired gate accepts 0/128 prospectively
+frozen attacks and 2/2 controls. This proves only anchored possession of a
+registry-listed key. It does not establish protected commitment governance,
+who controls the key, reviewer competence or independence, review correctness,
+or publication authority. See
+`docs/V020_REVIEW_REGISTRY_TRUST_ANCHOR_RESULT.md`.

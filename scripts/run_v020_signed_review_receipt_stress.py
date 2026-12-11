@@ -214,7 +214,9 @@ FAMILIES = (
 
 def evaluate(handoff: dict, receipt: dict, registry: dict) -> tuple[bool, dict | None, str | None]:
     try:
-        return True, verify_signed_review_receipt(handoff, receipt, registry), None
+        return True, verify_signed_review_receipt(
+            handoff, receipt, registry, registry.get("content_sha256", "")
+        ), None
     except ReceiptError as exc:
         return False, None, str(exc)
 

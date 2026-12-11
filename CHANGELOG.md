@@ -21,11 +21,21 @@ not claims about the existing public artifact.
 
 ### Release verification
 
+- The signed-review gate now requires an independently supplied protected
+  reviewer-registry commitment. A prospectively frozen falsification found
+  that the previous self-anchored rule accepted 64/64 coherent registry
+  substitutions and rollbacks; the repaired gate accepts 0/128 attacks and
+  2/2 controls with independent-checker and clean-wheel agreement. This is a
+  bounded product-safety repair, not a claim of cryptographic novelty or real
+  reviewer independence.
+
 - The installed CLI now exposes `agnxiv verify-signed-review-receipt`, which
-  authenticates an exact receipt against a handoff-bound reviewer registry and
-  Ed25519 key. Its frozen 1,024-case matrix has zero false passes and the clean
-  wheel matches source decisions byte-for-byte. It proves key possession, not
-  real-world independence or release authority.
+  authenticates an exact receipt against an independently expected,
+  handoff-bound reviewer registry and Ed25519 key. The earlier frozen
+  1,024-case mutation matrix had zero false passes but omitted coherent
+  registry replacement; its bounded result is preserved and explicitly
+  corrected. The command proves anchored key possession, not real-world
+  independence or release authority.
 
 - The installed CLI now exposes `agnxiv verify-review-receipt`, allowing an
   external reviewer to validate the exact candidate/handoff/bundle/checklist
@@ -75,9 +85,10 @@ not a claim that v0.2.0 has been tagged or published.
   measurement and an exportable JSON audit record.
 - `agnxiv verify-review-receipt` exposes the independent-review handoff gate
   through the installed wheel while retaining explicit owner authorization.
-- `agnxiv verify-signed-review-receipt` adds optional registry-bound Ed25519
-  authentication while preserving external reviewer-governance and owner
-  authorization blockers.
+- `agnxiv verify-signed-review-receipt` adds registry-bound Ed25519
+  authentication and requires a verifier-side expected registry commitment,
+  while preserving external reviewer-governance and owner-authorization
+  blockers.
 - Setup failures are exported before repository download or scientific
   execution, while conservative scientific abstentions remain successful
   completed workflows.

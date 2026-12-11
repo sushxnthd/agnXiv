@@ -133,8 +133,15 @@ def _load_registry_key(public_key_pem: str) -> tuple[Any, str]:
 
 
 def _verify_registry(
-    handoff: dict[str, Any], registry: dict[str, Any]
-) -> dict[str, tuple[dict[str, Any], Any]]:
+    handoff: dict[str, Any],
+    registry: dict[str, Any],
+    expected_registry_sha256: str,
+) -> tuple[dict[str, tuple[dict[str, Any], Any]], str]:
+    require(
+        isinstance(expected_registry_sha256, str)
+        and HEX64.fullmatch(expected_registry_sha256) is not None,
+        "expected reviewer registry digest",
+    )
     require(set(registry) == REGISTRY_KEYS, "reviewer registry field closure")
     require(
         registry.get("schema") == "agnxiv.independent-security-reviewer-registry/1",
@@ -147,6 +154,10 @@ def _verify_registry(
         and HEX64.fullmatch(claimed) is not None
         and hashlib.sha256(canonical(body)).hexdigest() == claimed,
         "reviewer registry digest",
+    )
+    require(
+        claimed == expected_registry_sha256,
+        "reviewer registry trust anchor mismatch",
     )
     require(
         registry.get("handoff_content_sha256") == handoff.get("content_sha256"),
@@ -180,13 +191,16 @@ def _verify_registry(
         require(key_id not in key_ids, "duplicate reviewer key id")
         by_id[reviewer_id] = (reviewer, key)
         key_ids.add(key_id)
-    return by_id
+    return by_id, claimed
 
 
 def verify_signed_review_receipt(
-    handoff: dict[str, Any], receipt: dict[str, Any], registry: dict[str, Any]
+    handoff: dict[str, Any],
+    receipt: dict[str, Any],
+    registry: dict[str, Any],
+    expected_registry_sha256: str | None,
 ) -> dict[str, Any]:
-    """Authenticate a closed receipt against a content-bound reviewer registry."""
+    """Authenticate a receipt against an independently expected registry digest."""
     require(set(receipt) == SIGNED_RECEIPT_KEYS, "signed receipt field closure")
     require(
         receipt.get("schema") == "agnxiv.independent-security-review-receipt/2",
@@ -195,7 +209,9 @@ def verify_signed_review_receipt(
     structural = {key: receipt[key] for key in RECEIPT_KEYS}
     structural["schema"] = "agnxiv.independent-security-review-receipt/1"
     verify_review_receipt(handoff, structural)
-    reviewers = _verify_registry(handoff, registry)
+    reviewers, registry_sha256 = _verify_registry(
+        handoff, registry, expected_registry_sha256
+    )
     reviewer_id = receipt.get("reviewer_id")
     require(isinstance(reviewer_id, str) and reviewer_id in reviewers, "registered reviewer")
     reviewer, public_key = reviewers[reviewer_id]
@@ -220,13 +236,15 @@ def verify_signed_review_receipt(
         "receipt_structurally_accepted": True,
         "receipt_signature_verified": True,
         "reviewer_registry_bound": True,
+        "reviewer_registry_sha256": registry_sha256,
         "reviewer_id": reviewer_id,
         "reviewer_key_id": reviewer["key_id"],
         "review_decision": receipt["decision"],
         "candidate_commit": handoff["candidate_commit"],
         "release_authorized": False,
         "publication_blockers": [
-            "reviewer_registry_provenance_and_real_world_independence_not_established",
+            "reviewer_registry_commitment_governance_not_established",
+            "reviewer_real_world_independence_not_established",
             "explicit_owner_release_authorization_required",
         ],
     }

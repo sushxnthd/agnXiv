@@ -4,6 +4,15 @@ Date: 2026-12-10 UTC
 
 Status: **passed within the frozen scope**.
 
+> **2026-12-11 correction:** this scope did not include a coherent replacement
+> of the reviewer registry, key, and signature. A newly frozen falsification
+> accepted 64/64 such substitution/rollback attacks under the self-anchored
+> rule. The raw 1,024-case result below remains valid for its mutation families,
+> but its zero-false-pass claim must not be generalized to reviewer
+> authorization. The installed gate now requires an independently supplied
+> expected registry commitment; see
+> `docs/V020_REVIEW_REGISTRY_TRUST_ANCHOR_RESULT.md`.
+
 Frozen protocol commit:
 `289af68d3015109b4466b0b66f2740520a163c9a`.
 
@@ -14,6 +23,7 @@ The installable wheel now exposes:
 ```bash
 agnxiv verify-signed-review-receipt \
   handoff.json signed-receipt.json reviewer-registry.json \
+  --expected-registry-sha256 "$PROTECTED_REGISTRY_SHA256" \
   --output review-decision.json
 ```
 
@@ -79,8 +89,9 @@ The deterministic reviewers and private keys are test fixtures, not real
 reviewers. A signature proves possession of a registry-listed key over exact
 receipt bytes; it does not prove who controls that key, that the registry was
 independently governed, that the signer is competent or independent, or that
-the review findings are correct. A real authenticated reviewer registry,
-external human review, and explicit owner authorization remain required.
+the review findings are correct. A real authenticated reviewer registry with
+independently governed commitment, external human review, and explicit owner
+authorization remain required.
 
 No merge, tag, release, package publication, or deployment is authorized by
 this result.

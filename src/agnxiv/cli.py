@@ -214,8 +214,14 @@ def verify_signed_review_receipt_command(
     receipt: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
     registry: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
     output: Annotated[Path, typer.Option(dir_okay=False, help="New JSON decision path.")],
+    expected_registry_sha256: Annotated[
+        str | None,
+        typer.Option(
+            help="Required protected SHA-256 commitment for the reviewer registry."
+        ),
+    ] = None,
 ) -> None:
-    """Authenticate a signed review receipt against a content-bound registry."""
+    """Authenticate a signed receipt against an expected registry commitment."""
     if output.exists():
         raise typer.BadParameter("refusing to overwrite an existing decision")
     try:
@@ -225,7 +231,10 @@ def verify_signed_review_receipt_command(
         if not all(isinstance(value, dict) for value in (handoff_value, receipt_value, registry_value)):
             raise ReceiptError("handoff, receipt, and registry must be JSON objects")
         decision = verify_signed_review_receipt(
-            handoff_value, receipt_value, registry_value
+            handoff_value,
+            receipt_value,
+            registry_value,
+            expected_registry_sha256,
         )
     except (OSError, json.JSONDecodeError, ReceiptError) as exc:
         decision = {
@@ -233,6 +242,7 @@ def verify_signed_review_receipt_command(
             "receipt_structurally_accepted": False,
             "receipt_signature_verified": False,
             "reviewer_registry_bound": False,
+            "reviewer_registry_sha256": None,
             "review_decision": None,
             "release_authorized": False,
             "error": str(exc),

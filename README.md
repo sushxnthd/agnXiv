@@ -141,11 +141,14 @@ possession against a content-bound registry:
     python -m pip install "agnxiv[sign]"
     agnxiv verify-signed-review-receipt \
       handoff.json signed-receipt.json reviewer-registry.json \
+      --expected-registry-sha256 <protected-registry-sha256> \
       --output signed-review-decision.json
 
-This verifies exact bytes and a registry-listed Ed25519 key. It does not prove
-real-world identity, independence, competence, or review correctness, and it
-cannot authorize release.
+The expected digest must come from protected configuration or another
+independent trust channel; it must not be read from the untrusted registry
+being checked. This verifies exact bytes and a registry-listed Ed25519 key. It
+does not prove real-world identity, independence, competence, or review
+correctness, and it cannot authorize release.
 
 Run one pinned external paper/repository workflow and export its complete audit record:
 
