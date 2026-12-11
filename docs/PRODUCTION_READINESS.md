@@ -67,6 +67,14 @@ Production grade means the system remains scientifically conservative and operat
   the machine format only; no real owner identity, protected key, intent, or
   authorization has been supplied. See
   `docs/V020_OWNER_RELEASE_AUTHORIZATION_RESULT.md`.
+- [x] The signed-review and owner gates are now composable through an explicitly
+  authenticated governance-risk transition, and the protected publication job
+  executes the complete chain before any tag or draft-release mutation. The old
+  non-composable test-fixture shortcut is preserved as a negative regression;
+  0/416 attacks passed, 2/2 controls passed, and a zero-production-import checker
+  agreed on all 418 rows. This establishes deterministic integration only. No real
+  reviewer, governance, owner, protected secrets, or release authorization has been
+  supplied. See `docs/V020_RELEASE_AUTHORIZATION_CHAIN_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.

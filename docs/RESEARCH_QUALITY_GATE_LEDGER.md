@@ -4,6 +4,27 @@ This ledger records the current significance, competitive, and evidence gates
 for agnXiv's single active v0.2.0 validation/production kernel. It is cumulative;
 the status changes only when durable evidence changes the assessment.
 
+## 2026-12-11 — composable publication authorization chain
+
+| Gate | Status | Current evidence | Consequence / next decisive test |
+|---|---|---|---|
+| Significance | PASS (launch-critical integration consequence) | The old signed-review and owner gates were provably non-composable and absent from the publication workflow. The repaired installed chain accepted 0/416 attacks and 2/2 controls, and now precedes every publication mutation. See `docs/V020_RELEASE_AUTHORIZATION_CHAIN_RESULT.md`. | Three isolated formats are now one executable release control. This matters to release owners and auditors, but is not cryptographic novelty. |
+| Competitive | PASS for signed-metadata composition; UNKNOWN operationally | Verifier-side trust roots, exact digest binding, expiry, and protected-workflow enforcement now match the relevant TUF/Sigstore/SLSA-style baseline. | Obtain a real independent review and prove the protected hosted job consumes separately managed governance and owner inputs. Do not claim category leadership. |
+| Evidence | PASS for frozen deterministic scope; FAIL/UNKNOWN for real authorization | Frozen protocol `c489f2dec3e41cc86c2c3ed25ee8f98021653f55`; preserved non-composability regression; 0/416 false passes, 0/2 false rejects, 0/418 checker disagreements, source/wheel byte parity, valid workflow YAML, static order proof, targeted Ruff clean, and 472/472 tests. | Configure no fixture as a real approval. Real reviewer independence, governance, key custody, owner intent, and hosted protected-secret consumption remain unproven. |
+
+### Strongest counterexamples and rival explanations
+
+- **Preserved counterexample:** the previous owner tests accepted a manufactured
+  intermediate decision that the signed-review CLI could never emit. Individually
+  passing gates therefore did not imply an executable authorization chain.
+- **Closed workflow bypass:** environment approval alone no longer reaches tag or
+  draft-release mutation; the exact three-stage decision must pass first.
+- **Remaining counterexample:** compromise or unauthorized replacement of protected
+  registry, governance, or owner trust anchors can still authenticate attacker inputs.
+- **Remaining external confounders:** fixture signatures do not establish reviewer
+  independence, governance honesty, owner intent, key custody, or actual secret
+  provisioning.
+
 ## 2026-12-11 — owner-signed release-authorization format
 
 | Gate | Status | Current evidence | Consequence / next decisive test |

@@ -38,12 +38,27 @@ SIGNED_REVIEW_DECISION_KEYS = {
     "reviewer_key_id", "review_decision", "candidate_commit",
     "release_authorized", "publication_blockers",
 }
+GOVERNED_REVIEW_DECISION_KEYS = SIGNED_REVIEW_DECISION_KEYS | {
+    "governance_authorization_verified", "governance_authorization_sha256",
+    "governance_id", "governance_key_id",
+}
+GOVERNANCE_AUTHORIZATION_KEYS = {
+    "schema", "version", "candidate_commit", "signed_review_decision_sha256",
+    "reviewer_registry_sha256", "reviewer_id", "reviewer_key_id", "release_tag",
+    "action", "governance_id", "governance_key_id", "authorized_at",
+    "expires_at", "signature",
+}
 OWNER_AUTHORIZATION_KEYS = {
     "schema", "version", "candidate_commit", "review_decision_sha256",
     "reviewer_registry_sha256", "release_tag", "action", "owner_id",
     "owner_key_id", "authorized_at", "expires_at", "signature",
 }
 OWNER_AUTHORIZATION_REQUIRED_BLOCKERS = [
+    "explicit_owner_release_authorization_required",
+]
+GOVERNANCE_AUTHORIZATION_REQUIRED_BLOCKERS = [
+    "reviewer_registry_commitment_governance_not_established",
+    "reviewer_real_world_independence_not_established",
     "explicit_owner_release_authorization_required",
 ]
 
@@ -280,6 +295,155 @@ def _parse_utc_timestamp(value: object, field: str) -> datetime:
     return parsed
 
 
+def verify_review_governance_authorization(
+    signed_review_decision: dict[str, Any],
+    authorization: dict[str, Any],
+    governance_public_key_pem: str,
+    expected_governance_key_id: str | None,
+    expected_governance_id: str | None,
+    evaluation_time_utc: str | None = None,
+) -> dict[str, Any]:
+    """Authenticate bounded governance acceptance of residual review-process risk."""
+    require(
+        set(signed_review_decision) == SIGNED_REVIEW_DECISION_KEYS,
+        "signed review decision field closure",
+    )
+    require(
+        signed_review_decision.get("schema")
+        == "agnxiv.independent-security-review-receipt-decision/2",
+        "signed review decision schema",
+    )
+    require(
+        signed_review_decision.get("receipt_structurally_accepted") is True,
+        "review receipt acceptance",
+    )
+    require(
+        signed_review_decision.get("receipt_signature_verified") is True,
+        "review receipt signature",
+    )
+    require(
+        signed_review_decision.get("reviewer_registry_bound") is True,
+        "reviewer registry binding",
+    )
+    require(signed_review_decision.get("review_decision") == "approved", "review approval")
+    require(
+        signed_review_decision.get("release_authorized") is False,
+        "signed review authorization boundary",
+    )
+    require(
+        signed_review_decision.get("publication_blockers")
+        == GOVERNANCE_AUTHORIZATION_REQUIRED_BLOCKERS,
+        "signed review blocker closure",
+    )
+    candidate_commit = signed_review_decision.get("candidate_commit")
+    registry_digest = signed_review_decision.get("reviewer_registry_sha256")
+    reviewer_id = signed_review_decision.get("reviewer_id")
+    reviewer_key_id = signed_review_decision.get("reviewer_key_id")
+    require(
+        isinstance(candidate_commit, str)
+        and re.fullmatch(r"[0-9a-f]{40}", candidate_commit) is not None,
+        "review candidate commit",
+    )
+    require(
+        isinstance(registry_digest, str) and HEX64.fullmatch(registry_digest) is not None,
+        "reviewer registry digest",
+    )
+    require(
+        isinstance(reviewer_id, str) and REVIEWER_ID.fullmatch(reviewer_id) is not None,
+        "reviewer id",
+    )
+    require(
+        isinstance(reviewer_key_id, str) and HEX64.fullmatch(reviewer_key_id) is not None,
+        "reviewer key id",
+    )
+    require(set(authorization) == GOVERNANCE_AUTHORIZATION_KEYS, "governance field closure")
+    require(
+        authorization.get("schema") == "agnxiv.review-governance-authorization/1",
+        "governance authorization schema",
+    )
+    require(authorization.get("version") == "0.2.0", "release version")
+    require(authorization.get("release_tag") == "v0.2.0", "release tag")
+    require(
+        authorization.get("action") == "accept-review-governance-risk",
+        "governance action",
+    )
+    require(
+        authorization.get("candidate_commit") == candidate_commit,
+        "governance candidate binding",
+    )
+    require(
+        authorization.get("reviewer_registry_sha256") == registry_digest,
+        "governance reviewer-registry binding",
+    )
+    require(authorization.get("reviewer_id") == reviewer_id, "governance reviewer binding")
+    require(
+        authorization.get("reviewer_key_id") == reviewer_key_id,
+        "governance reviewer-key binding",
+    )
+    signed_review_sha256 = hashlib.sha256(canonical(signed_review_decision)).hexdigest()
+    require(
+        authorization.get("signed_review_decision_sha256") == signed_review_sha256,
+        "governance review-decision binding",
+    )
+    require(
+        isinstance(expected_governance_key_id, str)
+        and HEX64.fullmatch(expected_governance_key_id) is not None,
+        "expected governance key id",
+    )
+    require(
+        isinstance(expected_governance_id, str)
+        and OWNER_ID.fullmatch(expected_governance_id) is not None,
+        "expected governance id",
+    )
+    require(
+        authorization.get("governance_id") == expected_governance_id,
+        "governance identity binding",
+    )
+    public_key, computed_key_id = _load_registry_key(governance_public_key_pem)
+    require(computed_key_id == expected_governance_key_id, "governance trust anchor mismatch")
+    require(
+        authorization.get("governance_key_id") == computed_key_id,
+        "governance key binding",
+    )
+    authorized_at = _parse_utc_timestamp(
+        authorization.get("authorized_at"), "governance authorized_at"
+    )
+    expires_at = _parse_utc_timestamp(
+        authorization.get("expires_at"), "governance expires_at"
+    )
+    now = (
+        _parse_utc_timestamp(evaluation_time_utc, "evaluation_time")
+        if evaluation_time_utc is not None
+        else datetime.now(UTC)
+    )
+    require(authorized_at < expires_at, "governance authorization time ordering")
+    require(authorized_at <= now, "governance authorization from the future")
+    require(now < expires_at, "governance authorization expired")
+    signature_text = authorization.get("signature")
+    require(isinstance(signature_text, str), "governance signature")
+    try:
+        signature = base64.b64decode(signature_text, validate=True)
+    except (ValueError, base64.binascii.Error) as exc:
+        raise ReceiptError("governance signature encoding") from exc
+    require(len(signature) == 64, "governance signature length")
+    signed = dict(authorization)
+    signed.pop("signature")
+    try:
+        public_key.verify(signature, canonical(signed))
+    except Exception as exc:
+        raise ReceiptError("governance signature verification") from exc
+    governance_sha256 = hashlib.sha256(canonical(authorization)).hexdigest()
+    return {
+        **signed_review_decision,
+        "schema": "agnxiv.independent-security-review-receipt-decision/3",
+        "governance_authorization_verified": True,
+        "governance_authorization_sha256": governance_sha256,
+        "governance_id": expected_governance_id,
+        "governance_key_id": computed_key_id,
+        "publication_blockers": OWNER_AUTHORIZATION_REQUIRED_BLOCKERS,
+    }
+
+
 def verify_owner_release_authorization(
     review_decision: dict[str, Any],
     authorization: dict[str, Any],
@@ -290,12 +454,12 @@ def verify_owner_release_authorization(
 ) -> dict[str, Any]:
     """Verify a separately anchored owner signature over an approved review."""
     require(
-        set(review_decision) == SIGNED_REVIEW_DECISION_KEYS,
+        set(review_decision) == GOVERNED_REVIEW_DECISION_KEYS,
         "review decision field closure",
     )
     require(
         review_decision.get("schema")
-        == "agnxiv.independent-security-review-receipt-decision/2",
+        == "agnxiv.independent-security-review-receipt-decision/3",
         "review decision schema",
     )
     require(
@@ -310,6 +474,10 @@ def verify_owner_release_authorization(
         review_decision.get("reviewer_registry_bound") is True,
         "reviewer registry binding",
     )
+    require(
+        review_decision.get("governance_authorization_verified") is True,
+        "governance authorization",
+    )
     require(review_decision.get("review_decision") == "approved", "review approval")
     require(
         review_decision.get("release_authorized") is False,
@@ -322,6 +490,11 @@ def verify_owner_release_authorization(
     )
     reviewer_id = review_decision.get("reviewer_id")
     reviewer_key_id = review_decision.get("reviewer_key_id")
+    governance_id = review_decision.get("governance_id")
+    governance_key_id = review_decision.get("governance_key_id")
+    governance_authorization_sha256 = review_decision.get(
+        "governance_authorization_sha256"
+    )
     require(
         isinstance(reviewer_id, str) and REVIEWER_ID.fullmatch(reviewer_id) is not None,
         "reviewer id",
@@ -329,6 +502,20 @@ def verify_owner_release_authorization(
     require(
         isinstance(reviewer_key_id, str) and HEX64.fullmatch(reviewer_key_id) is not None,
         "reviewer key id",
+    )
+    require(
+        isinstance(governance_id, str) and OWNER_ID.fullmatch(governance_id) is not None,
+        "governance id",
+    )
+    require(
+        isinstance(governance_key_id, str)
+        and HEX64.fullmatch(governance_key_id) is not None,
+        "governance key id",
+    )
+    require(
+        isinstance(governance_authorization_sha256, str)
+        and HEX64.fullmatch(governance_authorization_sha256) is not None,
+        "governance authorization digest",
     )
     candidate_commit = review_decision.get("candidate_commit")
     registry_digest = review_decision.get("reviewer_registry_sha256")
@@ -412,6 +599,9 @@ def verify_owner_release_authorization(
         "reviewer_registry_sha256": registry_digest,
         "reviewer_id": reviewer_id,
         "reviewer_key_id": reviewer_key_id,
+        "governance_authorization_sha256": governance_authorization_sha256,
+        "governance_id": governance_id,
+        "governance_key_id": governance_key_id,
         "release_tag": "v0.2.0",
         "owner_id": expected_owner_id,
         "owner_key_id": computed_key_id,

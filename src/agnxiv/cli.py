@@ -22,6 +22,7 @@ from .preprint import parse_arxiv_reference
 from .review import (
     ReceiptError,
     verify_owner_release_authorization,
+    verify_review_governance_authorization,
     verify_review_receipt,
     verify_signed_review_receipt,
 )
@@ -317,6 +318,67 @@ def verify_owner_release_authorization_command(
             "expires_at": None,
             "release_authorized": False,
             "publication_blockers": ["valid_owner_release_authorization_required"],
+            "error": str(exc),
+        }
+        _write_export(output, decision)
+        typer.echo(json.dumps(decision, sort_keys=True))
+        raise typer.Exit(code=2) from exc
+    _write_export(output, decision)
+    typer.echo(json.dumps(decision, sort_keys=True))
+
+
+@app.command("verify-review-governance-authorization")
+def verify_review_governance_authorization_command(
+    signed_review_decision: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    authorization: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    governance_public_key: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    output: Annotated[
+        Path, typer.Option(dir_okay=False, help="New governed-review decision path.")
+    ],
+    expected_governance_key_id: Annotated[
+        str | None,
+        typer.Option(help="Required protected SHA-256 commitment for the governance key."),
+    ] = None,
+    expected_governance_id: Annotated[
+        str | None,
+        typer.Option(help="Required protected governance identifier."),
+    ] = None,
+    evaluation_time_utc: Annotated[
+        str | None,
+        typer.Option(help="Optional explicit UTC time for deterministic audit."),
+    ] = None,
+) -> None:
+    """Authenticate bounded governance acceptance of residual review-process risk."""
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing decision")
+    try:
+        review_value = json.loads(signed_review_decision.read_text(encoding="utf-8"))
+        authorization_value = json.loads(authorization.read_text(encoding="utf-8"))
+        if not isinstance(review_value, dict) or not isinstance(authorization_value, dict):
+            raise ReceiptError("review decision and authorization must be JSON objects")
+        decision = verify_review_governance_authorization(
+            review_value,
+            authorization_value,
+            governance_public_key.read_text(encoding="utf-8"),
+            expected_governance_key_id,
+            expected_governance_id,
+            evaluation_time_utc,
+        )
+    except (OSError, json.JSONDecodeError, ReceiptError) as exc:
+        decision = {
+            "schema": "agnxiv.independent-security-review-receipt-decision/3",
+            "governance_authorization_verified": False,
+            "release_authorized": False,
+            "publication_blockers": [
+                "valid_review_governance_authorization_required",
+                "explicit_owner_release_authorization_required",
+            ],
             "error": str(exc),
         }
         _write_export(output, decision)

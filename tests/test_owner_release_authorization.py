@@ -40,7 +40,7 @@ def fixture() -> tuple[dict, dict, str, str]:
     )
     key_id = hashlib.sha256(raw).hexdigest()
     review = {
-        "schema": "agnxiv.independent-security-review-receipt-decision/2",
+        "schema": "agnxiv.independent-security-review-receipt-decision/3",
         "receipt_structurally_accepted": True,
         "receipt_signature_verified": True,
         "reviewer_registry_bound": True,
@@ -49,6 +49,10 @@ def fixture() -> tuple[dict, dict, str, str]:
         "reviewer_key_id": "c" * 64,
         "review_decision": "approved",
         "candidate_commit": "a" * 40,
+        "governance_authorization_verified": True,
+        "governance_authorization_sha256": "d" * 64,
+        "governance_id": "governance.release",
+        "governance_key_id": "e" * 64,
         "release_authorized": False,
         "publication_blockers": ["explicit_owner_release_authorization_required"],
     }
@@ -116,6 +120,26 @@ def test_owner_authorization_rejects_unresolved_independence_blocker() -> None:
         0, "reviewer_real_world_independence_not_established"
     )
     with pytest.raises(ReceiptError, match="unresolved publication blockers"):
+        verify(review, authorization, pem, key_id)
+
+
+def test_owner_authorization_rejects_direct_signed_review_output() -> None:
+    review, authorization, pem, key_id = fixture()
+    for field in (
+        "governance_authorization_verified",
+        "governance_authorization_sha256",
+        "governance_id",
+        "governance_key_id",
+    ):
+        review.pop(field)
+    review["schema"] = "agnxiv.independent-security-review-receipt-decision/2"
+    review["publication_blockers"] = [
+        "reviewer_registry_commitment_governance_not_established",
+        "reviewer_real_world_independence_not_established",
+        "explicit_owner_release_authorization_required",
+    ]
+    authorization["review_decision_sha256"] = hashlib.sha256(canonical(review)).hexdigest()
+    with pytest.raises(ReceiptError, match="review decision field closure"):
         verify(review, authorization, pem, key_id)
 
 

@@ -61,6 +61,11 @@ def publication_gate_failures() -> list[str]:
     text = workflow.read_text(encoding="utf-8")
     required = {
         "protected publication environment": "environment: agnxiv-release",
+        "signed review verification": "verify-signed-review-receipt",
+        "governance authorization verification": "verify-review-governance-authorization",
+        "owner authorization verification": "verify-owner-release-authorization",
+        "current candidate authorization assertion":
+            'decision["candidate_commit"] == os.environ["GITHUB_SHA"]',
         "draft release creation": "--draft --verify-tag",
         "draft repair upload": 'gh release upload "$TAG" --clobber',
         "release asset API inventory": 'releases/${release_id}/assets',
@@ -69,11 +74,23 @@ def publication_gate_failures() -> list[str]:
         "downloaded wheel smoke test": "agnxiv-mainline-download-venv/bin/agnxiv --help",
         "final draft publication": 'gh release edit "$TAG" --draft=false',
     }
-    return [
+    failures = [
         f"mainline release workflow lacks {label}"
         for label, fragment in required.items()
         if fragment not in text
     ]
+    chain = text.find("Verify complete review and release-authorization chain")
+    first_mutation = min(
+        position
+        for position in (
+            text.find("Create annotated tag"),
+            text.find("Create or repair draft GitHub Release"),
+        )
+        if position >= 0
+    )
+    if chain < 0 or chain >= first_mutation:
+        failures.append("release authorization chain does not precede publication mutation")
+    return failures
 
 
 def release_contract_failures() -> list[str]:
