@@ -55,3 +55,42 @@ logic vulnerabilities. A real independent penetration test / human security
 review remains a deployment requirement before accepting private artifacts or
 raising the public-beta risk envelope. That requirement must not be represented
 as completed by this repository's own automated review.
+
+## Independent-review handoff
+
+The v0.2.0 candidate now has a deterministic, exact-commit-bound review handoff
+and a fail-closed receipt checker. The checker rejects candidate, artifact,
+scope, checklist, and authorization substitutions; an accepted receipt still
+cannot authorize release. The handoff is logistics and integrity tooling, not
+evidence that an independent reviewer has examined or approved the system. See
+`docs/V020_INDEPENDENT_SECURITY_REVIEW_HANDOFF_RESULT.md`.
+
+The same closed receipt contract is now exposed by the installable CLI through
+`agnxiv verify-review-receipt`. The installed-wheel gate reproduces all 1,024
+adversarial classifications and both controls exactly, writes decisions
+atomically, refuses overwrite, and retains `release_authorized=false`. This
+improves reviewer usability; it does not constitute or authenticate the review.
+See `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.
+
+The optional `agnxiv verify-signed-review-receipt` command now authenticates
+the exact receipt body against an independently expected, closed,
+content-addressed reviewer registry and an active Ed25519 key. A 2026-12-11
+falsification showed that the prior self-anchored rule accepted 64/64 coherent
+registry substitutions and rollbacks despite the earlier mutation matrix's
+bounded zero-false-pass result. The repaired gate accepts 0/128 prospectively
+frozen attacks and 2/2 controls. This proves only anchored possession of a
+registry-listed key. It does not establish protected commitment governance,
+who controls the key, reviewer competence or independence, review correctness,
+or publication authority. See
+`docs/V020_REVIEW_REGISTRY_TRUST_ANCHOR_RESULT.md`.
+
+The optional `agnxiv verify-owner-release-authorization` command adds the
+separate owner-decision layer. It requires protected expected owner identity
+and raw-key digest inputs, binds the exact approved review, candidate,
+registry, tag, and action, enforces an expiring UTC window, writes atomically,
+and refuses any review that retains non-owner publication blockers. Its frozen
+384-attack matrix has zero false passes and the zero-production-import checker
+has zero classification disagreements. This validates a format and verifier,
+not the fixture identities or keys; PR #50 still has no real independent
+review or owner release authorization. See
+`docs/V020_OWNER_RELEASE_AUTHORIZATION_RESULT.md`.

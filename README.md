@@ -121,6 +121,63 @@ Install:
     python -m pip install -e ".[pdf,sign]"
     agnxiv --help
 
+Before any sandboxed run, verify the local prerequisites explicitly:
+
+    agnxiv doctor
+
+An independent security reviewer can validate a commit-bound handoff receipt
+offline, without Docker or a source checkout:
+
+    agnxiv verify-review-receipt handoff.json receipt.json \
+      --output review-decision.json
+
+This validates structural and digest bindings only. Even an accepted receipt
+keeps `release_authorized=false`; reviewer identity and explicit owner release
+authorization remain separate gates.
+
+With the signing extra installed, a reviewer can also authenticate key
+possession against a content-bound registry:
+
+    python -m pip install "agnxiv[sign]"
+    agnxiv verify-signed-review-receipt \
+      handoff.json signed-receipt.json reviewer-registry.json \
+      --expected-registry-sha256 <protected-registry-sha256> \
+      --output signed-review-decision.json
+
+The expected digest must come from protected configuration or another
+independent trust channel; it must not be read from the untrusted registry
+being checked. This verifies exact bytes and a registry-listed Ed25519 key. It
+does not prove real-world identity, independence, competence, or review
+correctness, and it cannot authorize release.
+
+After all non-owner review blockers have been independently resolved, a
+release owner can produce a separately anchored, expiring authorization for
+one exact approved decision:
+
+    agnxiv verify-owner-release-authorization \
+      signed-review-decision.json owner-authorization.json owner-public-key.pem \
+      --expected-owner-key-id <protected-owner-key-sha256> \
+      --expected-owner-id <protected-owner-id> \
+      --output owner-release-decision.json
+
+The command refuses review decisions that still retain reviewer-independence
+or registry-governance blockers. Fixture approvals and keys in this repository
+do not authorize a real release; protected owner identity/key provisioning and
+an actual owner-signed decision remain external requirements.
+
+Run one pinned external paper/repository workflow and export its complete audit record:
+
+    agnxiv verify-external \
+      --repository synthiumjp/metacognitive-monitoring-battery \
+      --repository-ref 2f83d0fa506e7af2b72ca191b65ce42e07c9e185 \
+      --arxiv-id 2604.15702v2 \
+      --expected-manuscript-sha256 f60c57f5c39453638b82b8eb1317db6b9e92d440ddf4b06eaab0a6f3a08605a7 \
+      --output agnxiv-real-paper-audit.json
+
+This command requires Git, the `pdf` extra, and a running Docker daemon. A safe
+`needs_review` outcome still represents a completed workflow and preserves its
+measured evidence; setup failures exit nonzero and are also written to the audit record.
+
 Build a dependency-only runtime without exposing the research source to package installers:
 
     docker pull python:3.11-slim

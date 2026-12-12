@@ -4,6 +4,7 @@ import base64
 import binascii
 import json
 import logging
+import re
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -15,6 +16,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
+from ..attestation import canonical_json_sha256
 from ..pipeline import VerificationBundle
 from ..preprint import parse_arxiv_reference
 from ..registry import RegistryLookupError, normalize_doi, resolve_doi_registry
@@ -161,7 +163,7 @@ def _validate_worker_result(
     if job.mode == "verify_spec" and result.get("zero_manifest") is True:
         raise ValueError("VERIFY_SPEC cannot present a zero-manifest result")
 
-    raw_bundles = [result.get("bundle")]
+    evidence_pairs = [(result.get("discovery"), result.get("bundle"))]
     if job.mode == "auto_verify":
         additional = result.get("additional_verifications", [])
         if not isinstance(additional, list) or len(additional) > 3:
@@ -171,10 +173,49 @@ def _validate_worker_result(
         for item in additional:
             if not isinstance(item, dict) or not isinstance(item.get("discovery"), dict):
                 raise TypeError("additional verification lacks locator provenance")
-            raw_bundles.append(item.get("bundle"))
+            evidence_pairs.append((item.get("discovery"), item.get("bundle")))
 
-    bundles = [VerificationBundle.model_validate(raw) for raw in raw_bundles]
-    for bundle in bundles:
+    bundles = [VerificationBundle.model_validate(raw) for _, raw in evidence_pairs]
+    if job.mode == "auto_verify":
+        identity = result.get("manuscript_identity")
+        if not isinstance(identity, dict):
+            raise ValueError("AUTO_VERIFY is missing manuscript identity")
+        if not job.arxiv_id:
+            raise ValueError("AUTO_VERIFY job is missing its arXiv identity")
+        expected_arxiv_id = parse_arxiv_reference(job.arxiv_id).versioned_id
+        if identity.get("arxiv_id") != expected_arxiv_id:
+            raise ValueError("verification manuscript does not match requested arXiv job")
+        manuscript_sha256 = identity.get("sha256")
+        if not isinstance(manuscript_sha256, str) or re.fullmatch(
+            r"[0-9a-f]{64}", manuscript_sha256
+        ) is None:
+            raise ValueError("verification manuscript identity lacks canonical SHA-256")
+        for (discovery, _), bundle in zip(evidence_pairs, bundles):
+            if (
+                bundle.manuscript is None
+                or bundle.manuscript.sha256 != manuscript_sha256
+            ):
+                raise ValueError(
+                    "verification bundle is not bound to the callback manuscript"
+                )
+            if discovery.get("claim_id") != bundle.claim.id:
+                raise ValueError("frozen locator claim does not match verification bundle")
+            if discovery.get("metric") != bundle.claim.metric:
+                raise ValueError("frozen locator metric does not match verification bundle")
+    expected_authority = (
+        "auto_planned" if job.mode == "auto_verify" else "repository_supplied"
+    )
+    for (discovery, _), bundle in zip(evidence_pairs, bundles):
+        if bundle.verification_authority != expected_authority:
+            raise ValueError(
+                f"{job.mode} result has invalid verification authority"
+            )
+        if job.mode == "auto_verify":
+            expected_evidence = canonical_json_sha256(discovery)
+            if bundle.authority_evidence_sha256 != expected_evidence:
+                raise ValueError(
+                    "AUTO_VERIFY authority is not bound to its frozen locator"
+                )
         git = bundle.provenance.git
         if git is None or git.commit != job.repository_ref:
             raise ValueError("verification Git commit does not match pinned job")

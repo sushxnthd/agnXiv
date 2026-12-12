@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -10,12 +12,14 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from .attestation import canonical_json_sha256
 from .auto import build_auto_plan
 from .build import build_python_environment
 from .preprint import parse_arxiv_reference
 from .provenance import detect_git_identity
 from .service.security import validate_git_ref, validate_github_slug
 from .spec import execute_verification_spec, load_verification_spec
+from .verdict_gate import gate_hosted_verdict
 from .worker_boundary import WorkerBoundaryError, attest_worker_boundary
 from .zero_manifest import run_zero_manifest
 
@@ -29,6 +33,39 @@ _HOSTED_IMAGE_RE = re.compile(
 
 class HostedRunnerError(RuntimeError):
     """A hosted verification runner failed safely."""
+
+
+def _validate_expected_manuscript_sha256(value: str | None) -> str | None:
+    if value is None:
+        return None
+    candidate = value.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", candidate):
+        raise HostedRunnerError(
+            "expected manuscript SHA-256 must be exactly 64 hexadecimal characters"
+        )
+    return candidate
+
+
+def _verify_manuscript_identity(
+    paper: Path,
+    *,
+    arxiv_id: str,
+    expected_sha256: str | None,
+) -> dict[str, str | bool | None]:
+    observed = hashlib.sha256(paper.read_bytes()).hexdigest()
+    if expected_sha256 is not None and not hmac.compare_digest(
+        observed, expected_sha256
+    ):
+        raise HostedRunnerError(
+            "downloaded manuscript SHA-256 mismatch: "
+            f"expected {expected_sha256}, observed {observed}"
+        )
+    return {
+        "arxiv_id": parse_arxiv_reference(arxiv_id).versioned_id,
+        "sha256": observed,
+        "expected_sha256": expected_sha256,
+        "identity_verified": expected_sha256 is not None,
+    }
 
 
 def _run(command: list[str], *, timeout: int = 300) -> subprocess.CompletedProcess[str]:
@@ -169,7 +206,11 @@ def execute_job(
     repository_ref: str,
     arxiv_id: str | None,
     spec_path: str | None,
+    expected_manuscript_sha256: str | None = None,
 ) -> tuple[str, dict]:
+    expected_manuscript_sha256 = _validate_expected_manuscript_sha256(
+        expected_manuscript_sha256
+    )
     with tempfile.TemporaryDirectory(prefix="agnxiv-hosted-") as temp:
         workspace = Path(temp)
         repo = workspace / "repository"
@@ -180,6 +221,11 @@ def execute_job(
                 raise HostedRunnerError("AUTO mode requires an arXiv identifier")
             paper = workspace / "paper.pdf"
             download_arxiv_pdf(arxiv_id, paper)
+            manuscript_identity = _verify_manuscript_identity(
+                paper,
+                arxiv_id=arxiv_id,
+                expected_sha256=expected_manuscript_sha256,
+            )
             identity = detect_git_identity(repo)
             if identity is None:
                 raise HostedRunnerError("checked-out repository has no Git identity")
@@ -189,6 +235,7 @@ def execute_job(
                 return "needs_review", {
                     "kind": "auto_plan",
                     "repository_commit": identity.commit,
+                    "manuscript_identity": manuscript_identity,
                     "plan": plan.model_dump(mode="json"),
                 }
 
@@ -205,14 +252,19 @@ def execute_job(
                 return "needs_review", {
                     "kind": "auto_plan",
                     "repository_commit": identity.commit,
+                    "manuscript_identity": manuscript_identity,
                     "plan": plan.model_dump(mode="json"),
                     "reason": "The plan did not pass execution prerequisites.",
                 }
 
             base_image = _validate_hosted_image(plan.environment.base_image)
             _pull_image(base_image)
-            build = build_python_environment(repo, base_image=base_image)
-            outcome = run_zero_manifest(paper, repo, image=build.image_ref)
+            build = build_python_environment(
+                repo,
+                base_image=base_image,
+                dependency_file=plan.environment.preferred_dependency_file,
+            )
+            outcome = run_zero_manifest(paper, repo, image=build.image_id)
 
             if outcome.bundle is None:
                 return "needs_review", {
@@ -221,7 +273,24 @@ def execute_job(
                     "plan": outcome.plan.model_dump(mode="json"),
                     "reason": outcome.reason,
                 }
-            verdicts = [item.record.verdict.value for item in outcome.bundles]
+            if len(outcome.frozen_locators) != len(outcome.bundles):
+                raise HostedRunnerError(
+                    "zero-manifest bundles are not one-to-one with frozen locators"
+                )
+            gated_bundles = []
+            for locator, item in zip(outcome.frozen_locators, outcome.bundles):
+                item.verification_authority = "auto_planned"
+                item.authority_evidence_sha256 = canonical_json_sha256(
+                    locator.model_dump(mode="json")
+                )
+                gated_bundles.append(
+                    gate_hosted_verdict(
+                        item,
+                        build,
+                        require_registry_authority=True,
+                    )
+                )
+            verdicts = [item.record.verdict.value for item in gated_bundles]
             status = (
                 "succeeded"
                 if any(item in {"VERIFIED", "CONTRADICTED"} for item in verdicts)
@@ -230,16 +299,17 @@ def execute_job(
             return status, {
                 "kind": "verification",
                 "zero_manifest": True,
+                "manuscript_identity": manuscript_identity,
                 "build": build.model_dump(mode="json"),
                 "discovery": outcome.frozen_locator.model_dump(mode="json"),
-                "bundle": outcome.bundle.model_dump(mode="json"),
+                "bundle": gated_bundles[0].model_dump(mode="json"),
                 "additional_verifications": [
                     {
                         "discovery": locator.model_dump(mode="json"),
                         "bundle": item.model_dump(mode="json"),
                     }
                     for locator, item in zip(
-                        outcome.frozen_locators[1:], outcome.bundles[1:]
+                        outcome.frozen_locators[1:], gated_bundles[1:]
                     )
                 ],
             }
@@ -283,10 +353,12 @@ def execute_job(
                 build_repository,
                 base_image=base_image,
             )
-            bundle = execute_verification_spec(
+            raw_bundle = execute_verification_spec(
                 manifest,
-                image_override=build.image_ref,
+                image_override=build.image_id,
             )
+            raw_bundle.verification_authority = "repository_supplied"
+            bundle = gate_hosted_verdict(raw_bundle, build)
             verdict = bundle.record.verdict.value
             status = "succeeded" if verdict in {"VERIFIED", "CONTRADICTED"} else "needs_review"
             return status, {
@@ -304,6 +376,7 @@ def main() -> None:
     parser.add_argument("--repository", required=True)
     parser.add_argument("--repository-ref", required=True)
     parser.add_argument("--arxiv-id", default="")
+    parser.add_argument("--expected-manuscript-sha256", default="")
     parser.add_argument("--spec-path", default="")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
@@ -321,6 +394,7 @@ def main() -> None:
             repository_ref=args.repository_ref,
             arxiv_id=args.arxiv_id or None,
             spec_path=args.spec_path or None,
+            expected_manuscript_sha256=args.expected_manuscript_sha256 or None,
         )
         if result is not None:
             result = {

@@ -1,0 +1,17 @@
+{
+  "accepted_decision_sha256": "8a6e376cd85d9809210df3f0259fd1024af0f6d90aa7f8f026b69c7f5a304ab8",
+  "adversarial_cases": 1024,
+  "clean_wheel_install": true,
+  "false_passes": 0,
+  "false_rejects": 0,
+  "independent_audit_sha256": "d4ef9c74f69b37ec39eaabe89c87f8e114e265bb481110675b5f622c27d317fc",
+  "independent_checker_disagreements": 0,
+  "offline_install_negative_preserved": true,
+  "release_authorized": false,
+  "schema": "agnxiv.installed-review-receipt-gate/1",
+  "source_wheel_output_identical": true,
+  "status": "passed",
+  "stress_corpus_sha256": "d9e5cc1622a413349360bf7021ab58f6cac07865a933aa26c4be24739a1bb056",
+  "valid_controls": 2,
+  "wheel_sha256": "3f74bfd7df46678876e2e8e462752319ba778792fc2fa45288b18e97f5c69e48"
+}

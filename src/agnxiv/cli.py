@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Annotated, Literal, cast
 
@@ -16,6 +19,13 @@ from .claims import extract_claims_from_pdf, extract_quantitative_claims
 from .models import Claim, Observation, VerificationPolicy
 from .pipeline import inspect_project, verify_with_command
 from .preprint import parse_arxiv_reference
+from .review import (
+    ReceiptError,
+    verify_owner_release_authorization,
+    verify_review_governance_authorization,
+    verify_review_receipt,
+    verify_signed_review_receipt,
+)
 from .spec import execute_verification_spec
 from .statement import (
     AttestationSignatureError,
@@ -95,6 +105,360 @@ def arxiv_id_command(
 ) -> None:
     """Normalize an arXiv identifier while preserving its exact version."""
     typer.echo(parse_arxiv_reference(value).model_dump_json(indent=2))
+
+
+def _external_prerequisites() -> dict:
+    """Return machine-readable readiness for the external-paper CLI path."""
+    git_path = shutil.which("git")
+    docker_path = shutil.which("docker")
+    checks = {
+        "git": {
+            "ready": git_path is not None,
+            "path": git_path,
+            "remediation": None if git_path else "Install Git and ensure `git` is on PATH.",
+        },
+        "docker_cli": {
+            "ready": docker_path is not None,
+            "path": docker_path,
+            "remediation": (
+                None
+                if docker_path
+                else "Install Docker Engine or Docker Desktop and ensure `docker` is on PATH."
+            ),
+        },
+        "pdf_support": {
+            "ready": importlib.util.find_spec("pypdf") is not None,
+            "path": None,
+            "remediation": (
+                None
+                if importlib.util.find_spec("pypdf") is not None
+                else "Install the PDF extra with `python -m pip install 'agnxiv[pdf]'`."
+            ),
+        },
+    }
+    daemon_ready = False
+    daemon_detail = "Docker CLI is unavailable."
+    if docker_path is not None:
+        try:
+            completed = subprocess.run(
+                [docker_path, "version", "--format", "{{.Server.Version}}"],
+                capture_output=True,
+                text=True,
+                timeout=15,
+                check=False,
+            )
+            daemon_ready = completed.returncode == 0 and bool(completed.stdout.strip())
+            daemon_detail = (
+                completed.stdout.strip()
+                if daemon_ready
+                else (completed.stderr.strip() or completed.stdout.strip() or "Docker daemon unavailable.")
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            daemon_detail = str(exc)
+    checks["docker_daemon"] = {
+        "ready": daemon_ready,
+        "path": None,
+        "detail": daemon_detail,
+        "remediation": None if daemon_ready else "Start the Docker daemon and retry `agnxiv doctor`.",
+    }
+    return {
+        "schema": "agnxiv.readiness/1",
+        "ready": all(item["ready"] for item in checks.values()),
+        "checks": checks,
+    }
+
+
+def _write_export(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+@app.command("doctor")
+def doctor_command() -> None:
+    """Check whether this machine can run a sandboxed external-paper verification."""
+    readiness = _external_prerequisites()
+    typer.echo(json.dumps(readiness, indent=2))
+    if not readiness["ready"]:
+        raise typer.Exit(code=2)
+
+
+@app.command("verify-review-receipt")
+def verify_review_receipt_command(
+    handoff: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    receipt: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    output: Annotated[Path, typer.Option(dir_okay=False, help="New JSON decision path.")],
+) -> None:
+    """Validate an independent-review receipt and export a fail-closed decision."""
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing decision")
+    try:
+        handoff_value = json.loads(handoff.read_text(encoding="utf-8"))
+        receipt_value = json.loads(receipt.read_text(encoding="utf-8"))
+        if not isinstance(handoff_value, dict) or not isinstance(receipt_value, dict):
+            raise ReceiptError("handoff and receipt must be JSON objects")
+        decision = verify_review_receipt(handoff_value, receipt_value)
+    except (OSError, json.JSONDecodeError, ReceiptError) as exc:
+        decision = {
+            "schema": "agnxiv.independent-security-review-receipt-decision/1",
+            "receipt_structurally_accepted": False,
+            "review_decision": None,
+            "release_authorized": False,
+            "error": str(exc),
+        }
+        _write_export(output, decision)
+        typer.echo(json.dumps(decision, sort_keys=True))
+        raise typer.Exit(code=2) from exc
+    _write_export(output, decision)
+    typer.echo(json.dumps(decision, sort_keys=True))
+
+
+@app.command("verify-signed-review-receipt")
+def verify_signed_review_receipt_command(
+    handoff: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    receipt: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    registry: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    output: Annotated[Path, typer.Option(dir_okay=False, help="New JSON decision path.")],
+    expected_registry_sha256: Annotated[
+        str | None,
+        typer.Option(
+            help="Required protected SHA-256 commitment for the reviewer registry."
+        ),
+    ] = None,
+) -> None:
+    """Authenticate a signed receipt against an expected registry commitment."""
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing decision")
+    try:
+        handoff_value = json.loads(handoff.read_text(encoding="utf-8"))
+        receipt_value = json.loads(receipt.read_text(encoding="utf-8"))
+        registry_value = json.loads(registry.read_text(encoding="utf-8"))
+        if not all(isinstance(value, dict) for value in (handoff_value, receipt_value, registry_value)):
+            raise ReceiptError("handoff, receipt, and registry must be JSON objects")
+        decision = verify_signed_review_receipt(
+            handoff_value,
+            receipt_value,
+            registry_value,
+            expected_registry_sha256,
+        )
+    except (OSError, json.JSONDecodeError, ReceiptError) as exc:
+        decision = {
+            "schema": "agnxiv.independent-security-review-receipt-decision/2",
+            "receipt_structurally_accepted": False,
+            "receipt_signature_verified": False,
+            "reviewer_registry_bound": False,
+            "reviewer_registry_sha256": None,
+            "review_decision": None,
+            "release_authorized": False,
+            "error": str(exc),
+        }
+        _write_export(output, decision)
+        typer.echo(json.dumps(decision, sort_keys=True))
+        raise typer.Exit(code=2) from exc
+    _write_export(output, decision)
+    typer.echo(json.dumps(decision, sort_keys=True))
+
+
+@app.command("verify-owner-release-authorization")
+def verify_owner_release_authorization_command(
+    review_decision: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    authorization: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    owner_public_key: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    output: Annotated[
+        Path, typer.Option(dir_okay=False, help="New JSON release-decision path.")
+    ],
+    expected_owner_key_id: Annotated[
+        str | None,
+        typer.Option(help="Required protected SHA-256 commitment for the owner key."),
+    ] = None,
+    expected_owner_id: Annotated[
+        str | None,
+        typer.Option(help="Required protected owner identifier."),
+    ] = None,
+    evaluation_time_utc: Annotated[
+        str | None,
+        typer.Option(help="Optional explicit UTC time for deterministic audit."),
+    ] = None,
+) -> None:
+    """Verify an owner signature over one exact approved review decision."""
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing decision")
+    try:
+        review_value = json.loads(review_decision.read_text(encoding="utf-8"))
+        authorization_value = json.loads(authorization.read_text(encoding="utf-8"))
+        if not isinstance(review_value, dict) or not isinstance(authorization_value, dict):
+            raise ReceiptError("review decision and authorization must be JSON objects")
+        decision = verify_owner_release_authorization(
+            review_value,
+            authorization_value,
+            owner_public_key.read_text(encoding="utf-8"),
+            expected_owner_key_id,
+            expected_owner_id,
+            evaluation_time_utc,
+        )
+    except (OSError, json.JSONDecodeError, ReceiptError) as exc:
+        decision = {
+            "schema": "agnxiv.owner-release-decision/1",
+            "review_decision_sha256": None,
+            "candidate_commit": None,
+            "reviewer_registry_sha256": None,
+            "reviewer_id": None,
+            "reviewer_key_id": None,
+            "release_tag": "v0.2.0",
+            "owner_id": None,
+            "owner_key_id": None,
+            "authorized_at": None,
+            "expires_at": None,
+            "release_authorized": False,
+            "publication_blockers": ["valid_owner_release_authorization_required"],
+            "error": str(exc),
+        }
+        _write_export(output, decision)
+        typer.echo(json.dumps(decision, sort_keys=True))
+        raise typer.Exit(code=2) from exc
+    _write_export(output, decision)
+    typer.echo(json.dumps(decision, sort_keys=True))
+
+
+@app.command("verify-review-governance-authorization")
+def verify_review_governance_authorization_command(
+    signed_review_decision: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    authorization: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    governance_public_key: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
+    ],
+    output: Annotated[
+        Path, typer.Option(dir_okay=False, help="New governed-review decision path.")
+    ],
+    expected_governance_key_id: Annotated[
+        str | None,
+        typer.Option(help="Required protected SHA-256 commitment for the governance key."),
+    ] = None,
+    expected_governance_id: Annotated[
+        str | None,
+        typer.Option(help="Required protected governance identifier."),
+    ] = None,
+    evaluation_time_utc: Annotated[
+        str | None,
+        typer.Option(help="Optional explicit UTC time for deterministic audit."),
+    ] = None,
+) -> None:
+    """Authenticate bounded governance acceptance of residual review-process risk."""
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing decision")
+    try:
+        review_value = json.loads(signed_review_decision.read_text(encoding="utf-8"))
+        authorization_value = json.loads(authorization.read_text(encoding="utf-8"))
+        if not isinstance(review_value, dict) or not isinstance(authorization_value, dict):
+            raise ReceiptError("review decision and authorization must be JSON objects")
+        decision = verify_review_governance_authorization(
+            review_value,
+            authorization_value,
+            governance_public_key.read_text(encoding="utf-8"),
+            expected_governance_key_id,
+            expected_governance_id,
+            evaluation_time_utc,
+        )
+    except (OSError, json.JSONDecodeError, ReceiptError) as exc:
+        decision = {
+            "schema": "agnxiv.independent-security-review-receipt-decision/3",
+            "governance_authorization_verified": False,
+            "release_authorized": False,
+            "publication_blockers": [
+                "valid_review_governance_authorization_required",
+                "explicit_owner_release_authorization_required",
+            ],
+            "error": str(exc),
+        }
+        _write_export(output, decision)
+        typer.echo(json.dumps(decision, sort_keys=True))
+        raise typer.Exit(code=2) from exc
+    _write_export(output, decision)
+    typer.echo(json.dumps(decision, sort_keys=True))
+
+
+@app.command("verify-external")
+def verify_external_command(
+    repository: Annotated[
+        str,
+        typer.Option(help="Public GitHub owner/repository slug."),
+    ],
+    repository_ref: Annotated[
+        str,
+        typer.Option(help="Pinned Git commit or immutable Git ref."),
+    ],
+    arxiv_id: Annotated[
+        str,
+        typer.Option(help="Versioned arXiv identifier, for example 2604.15702v2."),
+    ],
+    expected_manuscript_sha256: Annotated[
+        str,
+        typer.Option(help="Expected SHA-256 of the exact downloaded manuscript."),
+    ],
+    output: Annotated[
+        Path,
+        typer.Option(dir_okay=False, help="New JSON audit-record path."),
+    ],
+) -> None:
+    """Run one pinned public paper/repository workflow and export its audit record."""
+    from .hosted_runner import HostedRunnerError, execute_job
+
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing audit record")
+
+    readiness = _external_prerequisites()
+    payload: dict = {
+        "schema": "agnxiv.external-run/1",
+        "status": "failed",
+        "result": None,
+        "error": None,
+        "readiness": readiness,
+    }
+    if not readiness["ready"]:
+        payload["error"] = "local sandbox prerequisites are not ready; run `agnxiv doctor`"
+        _write_export(output, payload)
+        typer.echo(json.dumps({"status": "failed", "output": str(output), "error": payload["error"]}))
+        raise typer.Exit(code=2)
+
+    try:
+        status, result = execute_job(
+            mode="auto_verify",
+            repository=repository,
+            repository_ref=repository_ref,
+            arxiv_id=arxiv_id,
+            spec_path=None,
+            expected_manuscript_sha256=expected_manuscript_sha256,
+        )
+        payload["status"] = status
+        payload["result"] = result
+    except HostedRunnerError as exc:
+        payload["error"] = str(exc)
+    except Exception as exc:  # noqa: BLE001 - durable top-level CLI failure boundary
+        payload["error"] = f"unexpected verifier failure: {type(exc).__name__}: {exc}"
+
+    _write_export(output, payload)
+    typer.echo(
+        json.dumps(
+            {
+                "status": payload["status"],
+                "output": str(output),
+                "error": payload["error"],
+            }
+        )
+    )
+    if payload["status"] == "failed":
+        raise typer.Exit(code=2)
 
 
 @app.command("keygen")

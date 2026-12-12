@@ -1,0 +1,31 @@
+{
+  "build_backend": "hatchling==1.33.0",
+  "byte_identical": true,
+  "checkout_wheel": {
+    "cli_module": "agnxiv/cli.py",
+    "console_entry_point": "agnxiv = agnxiv.cli:app",
+    "members": 44,
+    "record_entries": 44,
+    "sha256": "3c07219524344f4dd424ba05f4e2142bc9e7d8f4d487ea700f7cdd13c73fd59e",
+    "version": "0.2.0"
+  },
+  "commit": "96e0f9eeb73c54611e8fc341f0427be24196a018",
+  "passed": true,
+  "schema": "agnxiv.artifact-parity/1",
+  "sdist": {
+    "members": 491,
+    "name": "agnxiv-0.2.0.tar.gz",
+    "safe_single_root": true,
+    "sha256": "94bcca016cf341f28656f07cb186609caa7918217aece2b0fafe7c32ed7a235b"
+  },
+  "sdist_rebuilt_wheel": {
+    "cli_module": "agnxiv/cli.py",
+    "console_entry_point": "agnxiv = agnxiv.cli:app",
+    "members": 44,
+    "record_entries": 44,
+    "sha256": "3c07219524344f4dd424ba05f4e2142bc9e7d8f4d487ea700f7cdd13c73fd59e",
+    "version": "0.2.0"
+  },
+  "source_date_epoch": "0",
+  "version": "0.2.0"
+}

@@ -1,0 +1,10 @@
+{
+  "accepted_attacks": 0,
+  "accepted_controls": 2,
+  "cases_checked": 128,
+  "checker_disagreements": 0,
+  "primary_imported": false,
+  "release_authorized": false,
+  "schema": "agnxiv.v020-review-registry-trust-anchor-audit/1",
+  "status": "passed"
+}

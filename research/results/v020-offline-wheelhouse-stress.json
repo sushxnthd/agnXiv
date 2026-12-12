@@ -1,0 +1,15 @@
+{
+  "attack_cases": 192,
+  "attack_false_passes": 0,
+  "false_passes": [],
+  "families": {
+    "bad_digest": 32,
+    "constraint_drift": 32,
+    "extra_sdist": 32,
+    "missing_wheel": 32,
+    "runtime_mismatch": 32,
+    "wrong_commit": 32
+  },
+  "passed": true,
+  "schema": "agnxiv.offline-wheelhouse-stress/1"
+}

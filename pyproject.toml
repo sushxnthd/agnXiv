@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
 name = "agnxiv"
-version = "0.1.0"
+version = "0.2.0"
 description = "Executable verification for computational research claims"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-pdf = ["pypdf>=6.21.1,<7"]
+pdf = ["pypdf>=6.21.4,<7"]
 sign = ["cryptography>=50.0.2,<51"]
 service = [
   "fastapi>=0.115,<1",

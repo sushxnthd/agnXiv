@@ -1,0 +1,13 @@
+{
+  "accepted_attacks": 0,
+  "accepted_controls": 2,
+  "cases_checked": 1024,
+  "checker_disagreements": 0,
+  "families_checked": 32,
+  "primary_imported": false,
+  "release_authorized": false,
+  "schema": "agnxiv.v020-signed-review-receipt-stress-audit/1",
+  "status": "passed",
+  "successful_registry_key_checks": 4,
+  "successful_signature_checks": 2
+}

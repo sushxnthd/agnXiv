@@ -1,0 +1,15 @@
+{
+  "attack_cases": 416,
+  "checker_disagreements": 0,
+  "corpus_sha256": "7ffc3645fbcdbd85de06f986c944ce97b6db70272b47c7aa5670fd65eb5fc530",
+  "disagreement_indices": [],
+  "limitations": [
+    "fixture keys and identities do not establish real reviewer independence",
+    "workflow secret configuration and key custody were not externally audited",
+    "no tag, release, merge, or deployment was authorized"
+  ],
+  "real_release_authorized": false,
+  "schema": "agnxiv.v020-release-authorization-chain-audit/1",
+  "status": "passed",
+  "valid_controls": 2
+}

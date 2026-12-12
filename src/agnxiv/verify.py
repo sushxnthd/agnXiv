@@ -86,17 +86,24 @@ def verify_numeric_claim(
     if policy.operator == "approx":
         passed = _less_or_close(absolute_error, slack)
         comparison = (
-            f"|observed - reported| = {absolute_error:.6g} "
-            f"<= allowed slack {slack:.6g}"
+            f"|observed - reported| = {absolute_error:.6g}; "
+            f"allowed slack = {slack:.6g}; comparison "
+            f"{'satisfied' if passed else 'violated'}"
         )
     elif policy.operator == "at_least":
         boundary = expected - slack
         passed = _greater_or_close(observed, boundary)
-        comparison = f"observed {observed:.6g} >= lower bound {boundary:.6g}"
+        comparison = (
+            f"observed = {observed:.6g}; lower bound = {boundary:.6g}; "
+            f"comparison {'satisfied' if passed else 'violated'}"
+        )
     else:
         boundary = expected + slack
         passed = _less_or_close(observed, boundary)
-        comparison = f"observed {observed:.6g} <= upper bound {boundary:.6g}"
+        comparison = (
+            f"observed = {observed:.6g}; upper bound = {boundary:.6g}; "
+            f"comparison {'satisfied' if passed else 'violated'}"
+        )
 
     verdict = Verdict.VERIFIED if passed else Verdict.CONTRADICTED
 
