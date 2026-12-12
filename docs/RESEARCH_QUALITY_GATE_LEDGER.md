@@ -4,6 +4,26 @@ This ledger records the current significance, competitive, and evidence gates
 for agnXiv's single active v0.2.0 validation/production kernel. It is cumulative;
 the status changes only when durable evidence changes the assessment.
 
+## 2026-12-12 — exact current-head release closure
+
+| Gate | Status | Current evidence | Consequence / next decisive test |
+|---|---|---|---|
+| Significance | PASS (launch-critical product consequence) | The prior machine-readiness packet predated the complete authorization chain and bypass repair. At exact head `aa57bc4`, 17/17 workflows, three downloaded hosted artifacts, 44/44 wheel/sdist modules, the offline install record, and the conservative real-paper result now form one byte-bound closure. See `docs/V020_EXACT_HEAD_RELEASE_CLOSURE_RESULT.md`. | The actual secure candidate, rather than inherited older evidence, is machine-release-ready. More internal CI does not substitute for the remaining external actors. |
+| Competitive | PASS for auditable release engineering; UNKNOWN for real governance | Exact artifact binding, offline installation, verifier-side trust roots, protected authorization order, and fail-closed abstention meet the narrow signed-metadata/reproducible-release baseline. | Obtain a genuine external review and separately managed governance/owner records. Do not claim category leadership or deployment. |
+| Evidence | PASS for exact machine scope; FAIL/UNKNOWN for publication authority | All artifact downloads matched GitHub digests; fresh primary and zero-import bundle reconstruction agreed; 0/192 attacks passed and 32/32 controls passed; the decision audit rejected 30/30 closure mutations. `machine_release_ready=true`, `release_authorized=false`. | The three remaining blockers are independent human security review, real governance authorization, and real owner authorization. Preserve them; do not replace them with fixtures. |
+
+### Strongest counterexamples and rival explanations
+
+- A green workflow set alone was insufficient because the previous final packet
+  bound an older candidate. Fresh exact-byte reconstruction closes that gap.
+- The external example still ends in `UNABLE_TO_VERIFY`; this demonstrates safe
+  abstention, not broad scientific verification coverage.
+- The local reviewer runtime is CPython 3.12, not the frozen CPython 3.11 target.
+  The hosted offline install record is retained; no incompatible local install
+  was falsely counted as a replay.
+- Real reviewer competence/independence, governance honesty, protected key
+  custody, and owner intent remain external and unproved.
+
 ## 2026-12-11 — composable publication authorization chain
 
 | Gate | Status | Current evidence | Consequence / next decisive test |

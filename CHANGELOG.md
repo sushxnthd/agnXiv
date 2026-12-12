@@ -27,6 +27,13 @@ not claims about the existing public artifact.
 
 ### Release verification
 
+- The current secure v0.2.0 head now has an exact-byte release closure after
+  the authorization-chain and legacy-bypass repairs: 17/17 hosted workflows,
+  three downloaded artifact digests, 44/44 wheel/sdist modules, a conservative
+  real-paper abstention, 0/192 bundle attack false passes, and the frozen
+  offline install record all agree. The machine gate is closed; real human
+  review, governance authorization, and owner authorization remain mandatory.
+
 - The installed CLI now exposes
   `agnxiv verify-owner-release-authorization`, which verifies a separately
   anchored, expiring Ed25519 owner signature over the exact approved review,

@@ -80,6 +80,15 @@ Production grade means the system remains scientifically conservative and operat
   governance, or owner decisions. The release contract now rejects known tag/release
   mutation primitives outside `.github/workflows/release.yml`. See
   `docs/V020_LEGACY_PUBLICATION_BYPASS_RESULT.md`.
+- [x] The exact current secure head `aa57bc4` now has a fresh byte-level closure:
+  all 17 workflows succeeded; all three unexpired hosted artifacts matched their
+  GitHub SHA-256 digests; 44/44 wheel and sdist modules matched; the real-paper
+  result remained conservatively `UNABLE_TO_VERIFY`; the 192-case bundle matrix
+  had zero false passes; and the CPython 3.11 offline wheelhouse retained a
+  successful `--no-index` install record. An independent decision checker
+  rejected 30/30 closure mutations. Machine readiness is true, but release
+  authorization remains false pending real review, governance, and owner
+  records. See `docs/V020_EXACT_HEAD_RELEASE_CLOSURE_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.

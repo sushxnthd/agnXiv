@@ -1,0 +1,137 @@
+{
+  "artifacts": [
+    {
+      "downloaded_sha256": "9b0e344a49c135c689bc4ff6782ccd48ecb3abe8a1e9e81402238c876db5f613",
+      "expired": false,
+      "github_sha256": "9b0e344a49c135c689bc4ff6782ccd48ecb3abe8a1e9e81402238c876db5f613",
+      "head": "aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3",
+      "id": 16632315150,
+      "name": "agnxiv-v0.2.0-release-candidate"
+    },
+    {
+      "downloaded_sha256": "59509f03c38257c9d33f95764bdc4c86cc94bd44de9b94f13e594a43cdd7dec7",
+      "expired": false,
+      "github_sha256": "59509f03c38257c9d33f95764bdc4c86cc94bd44de9b94f13e594a43cdd7dec7",
+      "head": "aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3",
+      "id": 16631991037,
+      "name": "agnxiv-v0.2.0-independent-review"
+    },
+    {
+      "downloaded_sha256": "92044b7cbfe933dfad8249a106fca8a585e3bdc06dbf166ca4bfff8e263c3010",
+      "expired": false,
+      "github_sha256": "92044b7cbfe933dfad8249a106fca8a585e3bdc06dbf166ca4bfff8e263c3010",
+      "head": "aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3",
+      "id": 16631314204,
+      "name": "agnxiv-v0.2.0-offline-wheelhouse"
+    }
+  ],
+  "branch": "hardening/scoped-environment-recovery",
+  "candidate_commit": "aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3",
+  "expected_decision": {
+    "artifact_bytes_verified": 3,
+    "machine_release_ready": true,
+    "publication_blockers": [
+      "independent_human_security_review_pending",
+      "real_governance_authorization_pending",
+      "real_owner_release_authorization_pending"
+    ],
+    "release_authorized": false,
+    "review_attack_false_passes": 0,
+    "tag_present": false,
+    "workflow_successes": 17
+  },
+  "fresh_review_bundle": {
+    "bundle_sha256": "4c033464d252d83134f25777f0f15cafd1cd2295b33e079c08b281a6a5aa6b75",
+    "candidate_commit": "aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3",
+    "false_pass": false,
+    "final_verdict": "UNABLE_TO_VERIFY",
+    "independent_passed": true,
+    "independent_result_sha256": "4cab577e70c123901748c8d2a6650573dcd9302c04a26e5410c9fcf2c707b97a",
+    "primary_accepted": true,
+    "primary_result_sha256": "2b337622c57c6f5572618789b42c39adf97d5449c62de2e8f292f887963ca6d0",
+    "sdist_python_modules": 44,
+    "stress_attacks": 192,
+    "stress_false_passes": 0,
+    "stress_result_sha256": "7e954fa4b9795f121cb2ff4a7149ee85837734f9737a9f20070675a32f5badd0",
+    "valid_controls": 32,
+    "wheel_python_modules": 44
+  },
+  "observed_at_utc": "2026-12-12T21:20:02Z",
+  "offline_wheelhouse": {
+    "archive_sha256": "92044b7cbfe933dfad8249a106fca8a585e3bdc06dbf166ca4bfff8e263c3010",
+    "candidate_commit": "aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3",
+    "doctor_ready": true,
+    "fresh_byte_verification": "passed",
+    "hosted_install_result_sha256": "a17d1de9349f2ae271a207f8987e2f12657f888b38ab15523d08c255c9856760",
+    "hosted_install_success": true,
+    "hosted_stress_result_sha256": "430683241fb3ee219678c077e2aa5d59d1e7c85eead5b9f3079b15de60254551",
+    "inner_archive_sha256": "ed9fe527e44af17e664ec75569182a7fe4857d60a00b94bfcde0aa51260424b6",
+    "local_install_replay": {
+      "reason": "review_runner_python_3.12_not_frozen_cpython_3.11_target",
+      "status": "not_applicable"
+    },
+    "manifest_sha256": "06abdb6eeb545361b43dbdc7bab530993fc6fc39930aceccd168dbb9f96597c8",
+    "network_index_disabled": true,
+    "pip_check_passed": true,
+    "target": {
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "python": "3.11",
+      "system": "Linux"
+    },
+    "version": "0.2.0"
+  },
+  "publication_gates": {
+    "independent_human_security_review": "pending",
+    "real_governance_authorization": "pending",
+    "real_owner_release_authorization": "pending"
+  },
+  "pull_request": {
+    "draft": true,
+    "merged": false,
+    "number": 50,
+    "state": "open"
+  },
+  "schema": "agnxiv.exact-head-release-closure/1",
+  "security_lineage": [
+    {
+      "commit": "446d8b750ca2d6d5a9aed715d99e1c3a854caee1",
+      "is_ancestor": true,
+      "result": "release authorization chain"
+    },
+    {
+      "commit": "312e82dbc49c812338e5122b56fd693586f0cac8",
+      "is_ancestor": true,
+      "result": "legacy publication bypass removed"
+    },
+    {
+      "commit": "318c244344a1be3e5c713c3d8f4112e1c716eac9",
+      "is_ancestor": true,
+      "result": "chain evidence persisted"
+    }
+  ],
+  "tag": {
+    "name": "v0.2.0",
+    "state": "absent"
+  },
+  "version": "0.2.0",
+  "workflows": [
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205157,"name":"scientific-validation","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205149,"name":"zero-manifest-real-paper","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205092,"name":"test","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205103,"name":"sandbox-boundary","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205173,"name":"deepwalk-auto","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205138,"name":"external-security-review","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205112,"name":"production-gate","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205099,"name":"external-benchmark","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205244,"name":"service-image","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205274,"name":"security-audit","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205128,"name":"evidence-integrity","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205289,"name":"CLI real-paper acceptance","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205290,"name":"ops-slo-monitor","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205295,"name":"research-diagnostic","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205206,"name":"generate-service-lock","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205115,"name":"v0.2.0 release candidate","status":"completed"},
+    {"conclusion":"success","head":"aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3","id":49009205154,"name":"release","status":"completed"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "artifact_bytes_verified": 3,
+  "candidate_commit": "aa57bc4c4aa05ee2c0c7433c55c1ed648c94fbc3",
+  "final_scientific_verdict": "UNABLE_TO_VERIFY",
+  "machine_release_ready": true,
+  "publication_blockers": [
+    "independent_human_security_review_pending",
+    "real_governance_authorization_pending",
+    "real_owner_release_authorization_pending"
+  ],
+  "release_authorized": false,
+  "review_attack_false_passes": 0,
+  "schema": "agnxiv.exact-head-release-closure-decision/1",
+  "tag_present": false,
+  "workflow_successes": 17
+}
