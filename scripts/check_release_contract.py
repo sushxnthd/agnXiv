@@ -8,6 +8,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 ACTION_SHA = re.compile(r"^[0-9a-f]{40}$")
+PUBLICATION_MUTATIONS = {
+    "GitHub CLI release mutation": re.compile(
+        r"\bgh\s+release\s+(?:create|delete|edit|upload)\b"
+    ),
+    "Git tag creation": re.compile(r"\bgit\s+tag\b"),
+    "Git tag push": re.compile(
+        r"\bgit\s+push\b[^\n]*(?:refs/tags|--tags\b|\$(?:\{)?(?:TAG|RELEASE_TAG))"
+    ),
+    "GitHub release/ref API mutation": re.compile(
+        r"\bgh\s+api\b"
+        r"(?=[^\n]*(?:/releases|/git/(?:refs|tags)))"
+        r"(?=[^\n]*(?:--method\s+(?:POST|PUT|PATCH|DELETE)\b|-[XfF]\b))"
+        r"[^\n]*"
+    ),
+    "third-party release action": re.compile(
+        r"(?:actions/create-release|softprops/action-gh-release|"
+        r"ncipollo/release-action|svenstaro/upload-release-action|"
+        r"marvinpinto/action-automatic-releases)@"
+    ),
+}
 
 
 def project_version() -> str:
@@ -51,6 +71,24 @@ def workflow_failures() -> list[str]:
     return failures
 
 
+def unauthorized_publication_workflow_failures(workflows: Path) -> list[str]:
+    """Reject release/tag mutation paths outside the protected release workflow.
+
+    This is a bounded static defense against known publication primitives, not a
+    proof that arbitrary workflow code can never mutate GitHub state.
+    """
+    failures: list[str] = []
+    paths = set(workflows.glob("*.yml")) | set(workflows.glob("*.yaml"))
+    for path in sorted(paths):
+        if path.name == "release.yml":
+            continue
+        text = path.read_text(encoding="utf-8")
+        for label, pattern in PUBLICATION_MUTATIONS.items():
+            if pattern.search(text):
+                failures.append(f"{path.name}: unauthorized {label}")
+    return failures
+
+
 def publication_gate_failures() -> list[str]:
     workflow = ROOT / ".github/workflows/release.yml"
     verifier = ROOT / "scripts/verify_mainline_release_publication.py"
@@ -90,6 +128,9 @@ def publication_gate_failures() -> list[str]:
     )
     if chain < 0 or chain >= first_mutation:
         failures.append("release authorization chain does not precede publication mutation")
+    failures.extend(
+        unauthorized_publication_workflow_failures(ROOT / ".github/workflows")
+    )
     return failures
 
 

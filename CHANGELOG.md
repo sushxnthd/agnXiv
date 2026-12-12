@@ -8,6 +8,12 @@ not claims about the existing public artifact.
 
 ### Security
 
+- Removed the obsolete `publish-v0.2.0` workflow, whose typed confirmation and
+  branch-head check could bypass the signed-review, governance, and owner gates
+  enforced by the protected mainline release workflow. The release contract now
+  rejects known tag or release mutation primitives in every workflow other than
+  `.github/workflows/release.yml`.
+
 - The digest-pinned service image now upgrades and fail-closed version-checks
   `zlib1g>=1:1.2.13.dfsg-1+deb12u1`, preserving the blocking Trivy policy for
   the fixed HIGH `CVE-2026-85091` reported by exact-head service-image and
@@ -125,11 +131,11 @@ not a claim that v0.2.0 has been tagged or published.
 - The exact-head release-candidate workflow has built, clean-installed, and
   exercised the wheel against the pinned external-paper example.
 - PR #50 remains draft and unmerged; no automatic merge is authorized.
-- Public release requires independent review and a manual `publish-v0.2.0`
-  decision. After an authorized merge, the default-branch workflow runs behind
-  the protected release environment, creates or repairs a draft, re-downloads
-  and hash-checks every asset, clean-installs the downloaded wheel, and only
-  then publishes the release.
+- Public release requires independent review plus governance and owner
+  authorization. After an authorized merge, the sole publication workflow runs
+  behind the protected release environment, creates or repairs a draft,
+  re-downloads and hash-checks every asset, clean-installs the downloaded wheel,
+  and only then publishes the release.
 - Docker remains an explicit prerequisite for local sandboxed execution.
 
 ## 0.1.0 - 2026-10-19

@@ -75,6 +75,11 @@ Production grade means the system remains scientifically conservative and operat
   agreed on all 418 rows. This establishes deterministic integration only. No real
   reviewer, governance, owner, protected secrets, or release authorization has been
   supplied. See `docs/V020_RELEASE_AUTHORIZATION_CHAIN_RESULT.md`.
+- [x] A subsequent whole-workflow audit found and removed a legacy typed-confirmation
+  dispatcher that could mutate the v0.2.0 release without consuming the signed-review,
+  governance, or owner decisions. The release contract now rejects known tag/release
+  mutation primitives outside `.github/workflows/release.yml`. See
+  `docs/V020_LEGACY_PUBLICATION_BYPASS_RESULT.md`.
 - [ ] A reviewed public v0.x tag contains the external-verification CLI, release notes, acceptance evidence, and reproducible artifacts.
 
 The existing `v0.1.0` tag is therefore installable but does not yet satisfy the current stronger definition of shipped end-to-end usability. See `docs/CLI_EXTERNAL_VERIFICATION_RELEASE_GATE.md` and `CHANGELOG.md`.

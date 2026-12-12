@@ -5,6 +5,14 @@ Date: 2026-12-11 UTC
 Status: **the deterministic chain and release-path enforcement passed; no real
 review, authorization, tag, release, merge, or deployment occurred**.
 
+> Correction (2026-12-12 UTC): this result established ordering inside
+> `.github/workflows/release.yml`, but did not audit all other workflows. A later
+> audit found a legacy publication dispatcher that bypassed this chain. That path
+> is now removed and covered by a repository-wide static regression; see
+> `docs/V020_LEGACY_PUBLICATION_BYPASS_RESULT.md`. The chain's deterministic test
+> evidence remains valid, but the earlier repository-level enforcement claim was
+> too broad.
+
 Frozen protocol commit:
 `baed8ed4f7db5d5504da0b90cc5be40d381d73fc`.
 
