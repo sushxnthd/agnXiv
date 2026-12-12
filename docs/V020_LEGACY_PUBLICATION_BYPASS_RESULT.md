@@ -33,6 +33,13 @@ The regression suite proves both sides of the boundary: the current repository h
 no second publication path, and a synthetic rogue workflow containing
 `gh release edit ... --draft=false` is rejected.
 
+The zero-production-import publication-gate audit was also migrated: its 64-case
+preflight and 16,384-case asset matrices are retained as historical evidence, but
+it no longer requires the retired workflow to exist. It now independently checks
+that the legacy file is absent, no other workflow contains a known publication
+mutation, and the protected mainline workflow orders signed review, governance,
+owner authorization, and downloaded-asset verification before publication.
+
 ## Significance and limitations
 
 This changes a concrete product-safety property: machine, governance, and owner

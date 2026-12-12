@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import re
 from pathlib import Path
 
 EXTERNAL_COMMIT = "2f83d0fa506e7af2b72ca191b65ce42e07c9e185"
@@ -13,8 +14,30 @@ EXTERNAL_MANUSCRIPT = (
 )
 
 RESULT = Path("results/v020_release_publication_gate/results.json")
-WORKFLOW = Path(".github/workflows/publish-v0.2.0.yml")
+WORKFLOWS = Path(".github/workflows")
+LEGACY_WORKFLOW = WORKFLOWS / "publish-v0.2.0.yml"
+CURRENT_WORKFLOW = WORKFLOWS / "release.yml"
 OUT = Path("results/v020_release_publication_gate/audit.json")
+PUBLICATION_MUTATIONS = {
+    "GitHub CLI release mutation": re.compile(
+        r"\bgh\s+release\s+(?:create|delete|edit|upload)\b"
+    ),
+    "Git tag creation": re.compile(r"\bgit\s+tag\b"),
+    "Git tag push": re.compile(
+        r"\bgit\s+push\b[^\n]*(?:refs/tags|--tags\b|\$(?:\{)?(?:TAG|RELEASE_TAG))"
+    ),
+    "GitHub release/ref API mutation": re.compile(
+        r"\bgh\s+api\b"
+        r"(?=[^\n]*(?:/releases|/git/(?:refs|tags)))"
+        r"(?=[^\n]*(?:--method\s+(?:POST|PUT|PATCH|DELETE)\b|-[XfF]\b))"
+        r"[^\n]*"
+    ),
+    "third-party release action": re.compile(
+        r"(?:actions/create-release|softprops/action-gh-release|"
+        r"ncipollo/release-action|svenstaro/upload-release-action|"
+        r"marvinpinto/action-automatic-releases)@"
+    ),
+}
 
 
 def independent_preflight_counts() -> dict:
@@ -82,10 +105,23 @@ def independent_external_safe(external: dict) -> bool:
         return False
 
 
+def unauthorized_publication_paths() -> list[dict[str, str]]:
+    findings = []
+    paths = set(WORKFLOWS.glob("*.yml")) | set(WORKFLOWS.glob("*.yaml"))
+    for path in sorted(paths):
+        if path == CURRENT_WORKFLOW:
+            continue
+        text = path.read_text(encoding="utf-8")
+        for label, pattern in PUBLICATION_MUTATIONS.items():
+            if pattern.search(text):
+                findings.append({"workflow": path.name, "mutation": label})
+    return findings
+
+
 def main() -> None:
     result_bytes = RESULT.read_bytes()
     result = json.loads(result_bytes)
-    workflow = WORKFLOW.read_text(encoding="utf-8")
+    workflow = CURRENT_WORKFLOW.read_text(encoding="utf-8")
     preflight = independent_preflight_counts()
     assets = independent_asset_counts()
     safe_external = {
@@ -130,12 +166,28 @@ def main() -> None:
             identity_attack
         ),
     }
-    call_preflight = workflow.index("verify_v020_release_publication_gate.py preflight")
-    call_parity = workflow.index("verify_v020_artifact_parity.py")
-    create_draft = workflow.index('gh release create "$RELEASE_TAG"')
-    call_assets = workflow.index("verify_v020_release_publication_gate.py assets")
-    publish = workflow.index('gh release edit "$RELEASE_TAG" --draft=false')
-    ordering = call_preflight < call_parity < create_draft < call_assets < publish
+    authorization_calls = {
+        "signed_review": workflow.index("verify-signed-review-receipt"),
+        "governance": workflow.index("verify-review-governance-authorization"),
+        "owner": workflow.index("verify-owner-release-authorization"),
+    }
+    first_mutation = min(
+        workflow.index("Create annotated tag"),
+        workflow.index("Create or repair draft GitHub Release"),
+    )
+    call_assets = workflow.index("verify_mainline_release_publication.py assets")
+    publish = workflow.index('gh release edit "$TAG" --draft=false')
+    unauthorized = unauthorized_publication_paths()
+    current_path = {
+        "legacy_workflow_absent": not LEGACY_WORKFLOW.exists(),
+        "sole_mutation_workflow": "release.yml" if not unauthorized else None,
+        "unauthorized_mutation_workflows": unauthorized,
+        "protected_environment": "environment: agnxiv-release" in workflow,
+        "authorization_chain_before_mutation": (
+            max(authorization_calls.values()) < first_mutation
+        ),
+        "downloaded_asset_gate_before_publication": call_assets < publish,
+    }
     passed = (
         result["schema"] == "agnxiv.release-publication-gate/1"
         and result["overall_passed"] is True
@@ -155,29 +207,36 @@ def main() -> None:
             "rejected_cases": assets["rejected"],
             "total_cases": assets["total"],
         }
-        and ordering
         and all(external_semantics.values())
-        and "environment: agnxiv-release" in workflow
-        and "contents: write" in workflow
-        and "workflow_dispatch:" in workflow
+        and all(
+            value is True
+            for key, value in current_path.items()
+            if key
+            in {
+                "legacy_workflow_absent",
+                "protected_environment",
+                "authorization_chain_before_mutation",
+                "downloaded_asset_gate_before_publication",
+            }
+        )
+        and current_path["sole_mutation_workflow"] == "release.yml"
+        and current_path["unauthorized_mutation_workflows"] == []
     )
     report = {
-        "schema": "agnxiv.release-publication-gate-audit/1",
+        "schema": "agnxiv.release-publication-gate-audit/2",
         "production_imports": 0,
         "independent_method": (
-            "Boolean state enumeration including external verdict/identity semantics "
-            "plus workflow ordering audit"
+            "Historical Boolean state enumeration plus current whole-workflow "
+            "publication-mutation and authorization-order audit"
         ),
-        "results_sha256": hashlib.sha256(result_bytes).hexdigest(),
-        "preflight_cases_recomputed": preflight,
-        "postdraft_cases_recomputed": assets,
-        "workflow_ordering": {
-            "preflight_before_draft": call_preflight < create_draft,
-            "artifact_parity_before_draft": call_parity < create_draft,
-            "draft_before_asset_gate": create_draft < call_assets,
-            "asset_gate_before_publication": call_assets < publish,
+        "historical_gate": {
+            "results_sha256": hashlib.sha256(result_bytes).hexdigest(),
+            "preflight_cases_recomputed": preflight,
+            "postdraft_cases_recomputed": assets,
+            "external_semantics": external_semantics,
+            "status": "preserved evidence; legacy mutation workflow retired",
         },
-        "external_semantics": external_semantics,
+        "current_publication_path": current_path,
         "passed": passed,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -43,13 +43,20 @@ def test_v020_release_publication_gate_has_zero_false_passes():
     }
     assert audit["passed"] is True
     assert audit["production_imports"] == 0
-    assert audit["external_semantics"] == {
+    assert audit["schema"] == "agnxiv.release-publication-gate-audit/2"
+    assert audit["historical_gate"]["external_semantics"] == {
         "definitive_verdict_attack_rejected": True,
         "identity_substitution_attack_rejected": True,
         "safe_control_accepted": True,
     }
-    assert audit["workflow_ordering"]["artifact_parity_before_draft"] is True
-    assert audit["workflow_ordering"]["asset_gate_before_publication"] is True
+    assert audit["current_publication_path"] == {
+        "authorization_chain_before_mutation": True,
+        "downloaded_asset_gate_before_publication": True,
+        "legacy_workflow_absent": True,
+        "protected_environment": True,
+        "sole_mutation_workflow": "release.yml",
+        "unauthorized_mutation_workflows": [],
+    }
 
 
 def test_external_audit_semantic_false_pass_is_rejected(tmp_path):

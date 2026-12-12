@@ -1,5 +1,14 @@
 # v0.2.0 publication-gate external-audit binding result
 
+> Historical-scope correction (2026-12-12 UTC): the 64-case preflight and
+> 16,384-case asset matrices below remain valid evidence for the retired
+> `publish-v0.2.0.yml` implementation. That workflow was later found to bypass
+> the signed-review/governance/owner chain and was deleted. The independent
+> audit now preserves these matrices as historical evidence while separately
+> requiring that the legacy path is absent and that the sole live mutation path
+> is `.github/workflows/release.yml`, with the complete authorization chain and
+> downloaded-asset gate ordered before publication.
+
 ## Product consequence
 
 The manual v0.2.0 publisher now delegates its security-critical decisions to a
@@ -61,11 +70,13 @@ all 16,384 combinations. Only the all-valid state passed. Every one of the
 |---|---:|---:|---:|---:|---:|
 | Draft assets, manifest, and scientific audit | 16,384 | 1 | 16,383 | 0 | 0 |
 
-The independent audit also verifies workflow order:
+For the historical implementation, the independent audit originally verified
+workflow order:
 
 `preflight -> parity -> draft creation -> asset gate -> public release`.
 
-The public transition is unreachable before both executable gates complete.
+That ordering claim is historical, not a statement that the retired workflow
+remains live. The current audit checks the stronger mainline chain separately.
 
 ## Reproducibility
 
@@ -79,7 +90,8 @@ pytest -q tests/test_v020_publication_workflow.py \
 - Primary result SHA-256:
   `5c2dde7d65387fbefeb63b211e07e22778acc01912514594269454ad473d7f8c`.
 - Independent audit SHA-256:
-  `978494be0a7f5453037c8817cc3bf81e14529163da40f0e6479a989a4c7ab397`.
+  `92d1eda61cdcf2738792da81da888dec555a6a6e56a1d1681df7ef6d2fad22a9`
+  (schema 2 migration after retirement of the legacy workflow).
 - The primary and independent matrices agreed exactly.
 - The focused semantic false-pass regression passed directly.
 - Hosted exact-head tests remain required and are not claimed yet.
