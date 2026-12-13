@@ -1,0 +1,16 @@
+{
+  "attack_cases": 30,
+  "attack_false_passes": 0,
+  "candidate_commit": "076a43b3d3391425718e11e054e66f2bc57e222e",
+  "independence": "zero-primary-import reconstruction and mutation matrix",
+  "machine_release_ready": true,
+  "primary_decision_matched": true,
+  "publication_blockers": [
+    "independent_human_security_review_pending",
+    "real_governance_authorization_pending",
+    "real_owner_release_authorization_pending"
+  ],
+  "release_authorized": false,
+  "schema": "agnxiv.post-repair-head-closure-audit/1",
+  "status": "passed"
+}

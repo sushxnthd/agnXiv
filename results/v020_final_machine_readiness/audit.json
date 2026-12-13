@@ -1,0 +1,19 @@
+{
+  "approved_review_still_authorizes_release": false,
+  "attack_cases": 38,
+  "attack_false_passes": 0,
+  "independence": "zero-primary-import reconstruction and mutation matrix",
+  "real_decision": {
+    "machine_blockers": [],
+    "machine_release_ready": true,
+    "publication_blockers": [
+      "independent_human_security_review_pending"
+    ],
+    "release_authorized": false,
+    "structurally_valid": true
+  },
+  "schema": "agnxiv.final-machine-readiness-audit/1",
+  "status": "passed",
+  "valid_approved_review_controls": 1,
+  "valid_pending_review_controls": 1
+}

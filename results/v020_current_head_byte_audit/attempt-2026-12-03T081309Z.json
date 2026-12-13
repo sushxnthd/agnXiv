@@ -1,0 +1,36 @@
+{
+  "schema": "agnxiv.current-head-byte-audit-attempt/1",
+  "recorded_at_utc": "2026-12-03T08:13:09Z",
+  "protocol_commit": "0a5d3b28dd2b2b67f893ad566ca46deab82ef6d9",
+  "target_source_head": "5f05da77681dd14c26879d792360454148a0f551",
+  "target_workflow_run_id": 47062902814,
+  "target_workflow_name": "v0.2.0 release candidate",
+  "target_job_id": 144102537716,
+  "target_job_name": "build-clean-install-and-verify",
+  "target_job_status": "queued",
+  "target_job_conclusion": null,
+  "artifacts_exposed": 0,
+  "download_attempts": 0,
+  "audit_status": "incomplete",
+  "reason": "target_workflow_nonterminal",
+  "substitution_performed": false,
+  "auditor_commit": "412b1c570ee328da3fdb0e5bd25aa011e0e3ec16",
+  "auditor_sha256": "1bffba6758540fe52071ff58cc9726d6cef7c047d9c4773c6e302697ce03c3b6",
+  "adversarial_test_commit": "3760ab48e9b51e7c155ee742eaef5c9c7ae35011",
+  "adversarial_test_sha256": "57a7044e6f6489eb66cecbb3bbf585817861242f4eb691c765d10023075e9649",
+  "local_checks": {
+    "ruff": "passed",
+    "normal_python_compile": "passed",
+    "optimized_python_compile": "passed",
+    "manual_adversarial_checks": "passed",
+    "pytest": "not_run_command_unavailable"
+  },
+  "machine_release_ready": false,
+  "release_authorized": false,
+  "published_release": false,
+  "remaining_blockers": [
+    "target_workflow_nonterminal",
+    "current_head_independent_byte_audit_unavailable",
+    "independent_human_review_pending"
+  ]
+}

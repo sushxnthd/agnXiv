@@ -1,0 +1,77 @@
+{
+  "artifact": {
+    "artifact_id": 15572939407,
+    "candidate_commit": "03a570e545e7b625d5c4c89980372c7754ca90a8",
+    "downloaded_sha256": "a7d3613594fa626c275c8f389642acf5cbb228bfd4177ba7b3aaaab45ce1cadc",
+    "github_sha256": "a7d3613594fa626c275c8f389642acf5cbb228bfd4177ba7b3aaaab45ce1cadc",
+    "identity_match": true,
+    "name": "agnxiv-v0.2.0-release-candidate"
+  },
+  "consumer_environment": {
+    "installed_from_source_checkout": false,
+    "pip_check": "passed",
+    "python": "3.12",
+    "public_cli_help": "passed",
+    "wheel_install": "passed"
+  },
+  "doctor": {
+    "docker_cli": false,
+    "git": true,
+    "pdf_support": false,
+    "ready": false,
+    "result": "correctly refused unsupported external execution environment"
+  },
+  "embedded_external_workflow": {
+    "arxiv_id": "2604.15702v2",
+    "final_verdict": "UNABLE_TO_VERIFY",
+    "manuscript_sha256": "f60c57f5c39453638b82b8eb1317db6b9e92d440ddf4b06eaab0a6f3a08605a7",
+    "observations": [
+      {
+        "allowed_slack": 0.0051,
+        "claim": "split_half_r",
+        "consumer_wheel_rationale": "|observed - reported| = 0.006 <= allowed slack 0.0051",
+        "deterministic_verdict": "CONTRADICTED",
+        "observed": 0.504,
+        "reported": 0.51
+      },
+      {
+        "allowed_slack": 0.0068,
+        "claim": "spearman_brown",
+        "consumer_wheel_rationale": "|observed - reported| = 0.01 <= allowed slack 0.0068",
+        "deterministic_verdict": "CONTRADICTED",
+        "observed": 0.67,
+        "reported": 0.68
+      }
+    ]
+  },
+  "finding": {
+    "false_pass": false,
+    "preserved_negative": true,
+    "release_blocker": true,
+    "severity": "high-audit-integrity",
+    "summary": "The verdict was conservative, but contradicted numeric claims emitted a false <= relation in the human-readable rationale."
+  },
+  "repair": {
+    "locally_rebuilt_wheel_sha256": "f7b7bb9517c70c5c1462bf2eaa022328849a630b9f90127807cf0b944dbcdbf9",
+    "operators_covered": [
+      "approx",
+      "at_least",
+      "at_most"
+    ],
+    "replayed_external_values": [
+      {
+        "rationale": "|observed - reported| = 0.006; allowed slack = 0.0051; comparison violated",
+        "verdict": "CONTRADICTED"
+      },
+      {
+        "rationale": "|observed - reported| = 0.01; allowed slack = 0.0068; comparison violated",
+        "verdict": "CONTRADICTED"
+      }
+    ],
+    "strategy": "Emit numeric operands and a verdict-consistent satisfied/violated status instead of a hard-coded inequality symbol.",
+    "wheel_replay_passed": true
+  },
+  "schema": "agnxiv.external-consumer-audit/1",
+  "status": "release_blocker_reproduced_and_repaired",
+  "timestamp_utc": "2026-12-02T12:08:13Z"
+}

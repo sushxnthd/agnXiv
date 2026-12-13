@@ -1,0 +1,10 @@
+{
+  "byte_identical": true,
+  "independent_method": "independent safe extraction, rebuild, byte comparison, and ZIP CRC",
+  "passed": true,
+  "production_imports": 0,
+  "result_sha256": "081be4e09860c8a586089d620c5539a08611e19601cc2933cbfd1836130ccf1a",
+  "safe_single_root": true,
+  "schema": "agnxiv.artifact-parity-audit/1",
+  "zip_crc_valid": true
+}

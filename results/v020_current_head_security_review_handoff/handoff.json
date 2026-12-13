@@ -1,0 +1,63 @@
+{
+  "authorization": {
+    "blockers": [
+      "independent_human_security_review_pending",
+      "explicit_owner_release_authorization_required"
+    ],
+    "release_authorized": false
+  },
+  "candidate_commit": "69413bb4127d4518b69de9ba652c43c3f2191c68",
+  "content_sha256": "4f56a077a5c000ad1cbc009d49a27cda98b4838b491ba0d1590f58b487ca4575",
+  "pull_request": 50,
+  "required_attack_classes": [
+    "artifact-and-commit-binding",
+    "callback-forgery-and-replay",
+    "container-and-host-boundary",
+    "dependency-installation-side-effects",
+    "evidence-integrity-and-false-pass",
+    "path-traversal-and-symlink-escape",
+    "secret-and-credential-exposure",
+    "workflow-supply-chain-drift"
+  ],
+  "residual_risk_questions": [
+    "Can untrusted repository code escape the nested sandbox boundary?",
+    "Can an ambiguous claim or corrupted evidence produce a false pass?",
+    "Can a callback, artifact, workflow, or dependency be substituted or replayed?",
+    "Can credentials or private artifacts reach untrusted execution?"
+  ],
+  "review_bundle": {
+    "artifact_id": 16657468702,
+    "expected_members": [
+      "agnxiv-0.2.0-py3-none-any.whl",
+      "agnxiv-0.2.0.tar.gz",
+      "agnxiv-v0.2.0-artifact-parity.json",
+      "agnxiv-v0.2.0-external-audit.json",
+      "agnxiv-v0.2.0-release-manifest.json"
+    ],
+    "sha256": "f9003654a5c3a88125a6b1c6e2ba9648fad973e92e87a3fef6b344a26b6dcddb"
+  },
+  "schema": "agnxiv.independent-security-review-handoff/1",
+  "scope": [
+    {
+      "bytes": 4050,
+      "path": "SECURITY.md",
+      "sha256": "30d8289d0b4df4a08f5c37159e4ce021cc52d626a5b7d39fb4d1eef050fca29f"
+    },
+    {
+      "bytes": 5230,
+      "path": "docs/SECURITY_REVIEW.md",
+      "sha256": "2f009d073156052ec4c0149203be9effffd342c1f377fc8e39426fd3267aee1c"
+    },
+    {
+      "bytes": 1302,
+      "path": "docs/SANDBOX_OPS_HARDENING_2026-10-19.md",
+      "sha256": "63730626abd0b220fa5bf1a04ea83eab033b2139498486fca8e63c738a614c16"
+    },
+    {
+      "bytes": 21937,
+      "path": "docs/PRODUCTION_READINESS.md",
+      "sha256": "0d7573444f519c0cbb8567b8c0f88118c10922b2a3ad8be476306321f49eaa81"
+    }
+  ],
+  "version": "0.2.0"
+}

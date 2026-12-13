@@ -1,0 +1,16 @@
+{
+  "artifact_created_at": "2026-12-13T05:20:20Z",
+  "artifact_expires_at": "2027-03-13T05:17:35Z",
+  "artifact_id": 16657468702,
+  "artifact_name": "agnxiv-v0.2.0-independent-review",
+  "candidate_commit": "69413bb4127d4518b69de9ba652c43c3f2191c68",
+  "downloaded_artifact_sha256": "492e3d4cac39862f2f4b12b91de8e4bf7e5960b56694c362ceaae3a7f50c9025",
+  "github_artifact_sha256": "492e3d4cac39862f2f4b12b91de8e4bf7e5960b56694c362ceaae3a7f50c9025",
+  "inner_review_bundle_sha256": "f9003654a5c3a88125a6b1c6e2ba9648fad973e92e87a3fef6b344a26b6dcddb",
+  "observed_at_utc": "2026-12-13T10:19:49Z",
+  "pull_request": 50,
+  "release_authorized": false,
+  "schema": "agnxiv.current-head-security-review-handoff-source/1",
+  "workflow_run_id": 49070882741,
+  "workflow_successes": 17
+}

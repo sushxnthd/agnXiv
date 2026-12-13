@@ -324,13 +324,13 @@ jobs:
 
       - name: Pull approved archaeology runtimes
         run: |
-          docker pull python:3.6-slim
-          docker pull python:3.7-slim
-          docker pull python:3.8-slim
-          docker pull python:3.9-slim
-          docker pull python:3.10-slim
-          docker pull python:3.11-slim
-          docker pull python:3.12-slim
+          docker pull python@sha256:2cfebc27956e6a55f78606864d91fe527696f9e32a724e6f9702b5f9602d0474
+          docker pull python@sha256:b53f496ca43e5af6994f8e316cf03af31050bf7944e0e4a308ad86c001cf028b
+          docker pull python@sha256:1d52838af602b4b5a831beb13a0e4d073280665ea7be7f69ce2382f29c5a613f
+          docker pull python@sha256:2d97f6910b16bd338d3060f261f53f144965f755599aab1acda1e13cf1731b1b
+          docker pull python@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+          docker pull python@sha256:e88e9763f943ec1834f992a4b51e0f24500486803e8bc534e5767af9ea65f6ce
+          docker pull python@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
 
       - name: Run pinned historical environment recovery gate
         run: |
@@ -353,6 +353,11 @@ jobs:
           assert report["classification_accuracy"] >= 0.95
           assert report["build_attempts"] >= 8
           assert report["build_success_rate"] >= 0.75
+          assert report["environment_build_timeout_seconds"] == 600
+          assert all(
+              image.startswith("python@sha256:")
+              for image in report["runtime_images"].values()
+          )
           assert report["passed"] is True
           PY
 

@@ -1,0 +1,15 @@
+{
+  "accepted": true,
+  "archive_sha256": "b4e0c23763a9efd1b6174d4e6e0abba52b5953cf66e104efdf33beee74769d68",
+  "expected_commit": "f8e3e43d733972296bdd85b500c79e77eab33022",
+  "external_manuscript_sha256": "f60c57f5c39453638b82b8eb1317db6b9e92d440ddf4b06eaab0a6f3a08605a7",
+  "external_repository_commit": "2f83d0fa506e7af2b72ca191b65ce42e07c9e185",
+  "false_pass": false,
+  "file_count": 5,
+  "final_verdict": "UNABLE_TO_VERIFY",
+  "reasons": [],
+  "schema": "agnxiv.release-candidate-bundle-review/1",
+  "sdist_python_modules": 39,
+  "version": "0.2.0",
+  "wheel_python_modules": 39
+}

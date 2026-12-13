@@ -1,0 +1,10 @@
+{
+  "schema": "agnxiv.public-quickstart-consistency-audit/1",
+  "status": "passed",
+  "method": "zero-production-import identity mutation audit",
+  "attack_cases": 36,
+  "accepted_controls": 1,
+  "false_passes": 0,
+  "false_rejects": 0,
+  "preserved_harness_falsification": "Mutating only the first occurrence left duplicate valid identities in three documents; audit corrected to mutate every occurrence before final scoring."
+}

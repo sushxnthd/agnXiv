@@ -1,0 +1,28 @@
+{
+  "schema": "agnxiv.v020-review-registry-trust-anchor-result/1",
+  "date_utc": "2026-12-11",
+  "status": "passed_within_frozen_byte_commitment_scope",
+  "protocol_commit": "b944d77e6a146f3bebc30e9f678c555626a7cc59",
+  "attacks": 128,
+  "repaired_false_passes": 0,
+  "legacy_coherent_attacks": 64,
+  "legacy_false_passes": 64,
+  "controls": 2,
+  "false_rejects": 0,
+  "release_authorized_controls": 0,
+  "independent_checker_disagreements": 0,
+  "tests_passed": 445,
+  "ruff_clean": true,
+  "source_wheel_decisions_byte_identical": true,
+  "artifacts": {
+    "stress_sha256": "0f1fe9bf556769ef49ea841430223aa3aaa7bd92dd067dd2825a7df12dd5b625",
+    "audit_sha256": "e92aa7f71c00f74efba5264765ea9ef906feba604ad3c805c9d08d4cd972bc2e",
+    "wheel_sha256": "bce85f5f5b1d5d000099cf66c92f4105eeb39025297fe1e62e4b22fc9906bbb1",
+    "accepted_decision_sha256": "0f682b6c45ad790f59c94074f7c4da1c52deba843b7b19e1a882b23610a44088"
+  },
+  "limitations": [
+    "The expected registry commitment still requires protected governance.",
+    "Fixtures do not establish reviewer identity, independence, competence, or key custody.",
+    "The result does not establish review correctness or authorize release."
+  ]
+}

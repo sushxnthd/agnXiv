@@ -1,0 +1,15 @@
+{
+  "artifact_metadata_bound": 2,
+  "blockers": [
+    "current_head_independent_byte_audit_unavailable",
+    "independent_human_review_pending"
+  ],
+  "frozen_candidate_head": "32fe60505d58d28cd1a86e650b909833547c309d",
+  "implementation_head": "e745c7d4014dbe3af919d9796b9ebc6f368505bc",
+  "machine_release_ready": false,
+  "release_authorized": false,
+  "runtime_changed_files": 0,
+  "schema": "agnxiv.release-freeze-decision/1",
+  "structurally_valid": true,
+  "workflow_successes": 17
+}

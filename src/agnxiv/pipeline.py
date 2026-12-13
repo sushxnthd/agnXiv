@@ -2,9 +2,11 @@ from __future__ import annotations
 
 from hashlib import sha256
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .authority import AuthorityAttestation
 from .environment import EnvironmentSpec, infer_python_environment
 from .evidence import EvidenceCandidate, map_claim_to_repository
 from .models import (
@@ -51,8 +53,11 @@ class ExecutionSummary(BaseModel):
 
 
 class VerificationBundle(BaseModel):
-    schema_version: str = "agnxiv.bundle/0.6"
+    schema_version: str = "agnxiv.bundle/0.8"
     verification_spec_sha256: str | None = None
+    verification_authority: Literal["auto_planned", "repository_supplied"] | None = None
+    authority_evidence_sha256: str | None = None
+    authority_attestations: list[AuthorityAttestation] = Field(default_factory=list)
     claim: Claim
     manuscript: DocumentFingerprint | None = None
     publication: PublicationBinding | None = None
@@ -65,6 +70,8 @@ class VerificationBundle(BaseModel):
     observation_method: str | None = None
     observation_locator: str | None = None
     observation_candidates: list[ObservationCandidate] = Field(default_factory=list)
+    provisional_verdict: Verdict | None = None
+    verdict_gate_reasons: list[str] = Field(default_factory=list)
     record: VerificationRecord
 
 

@@ -1,0 +1,241 @@
+{
+  "artifacts": [
+    {
+      "downloaded_sha256": "09c15e7d206af1b90ca138f6c8193aef5b00cfcd2e9fa35fa3f12df17ecfc50f",
+      "expired": false,
+      "github_sha256": "09c15e7d206af1b90ca138f6c8193aef5b00cfcd2e9fa35fa3f12df17ecfc50f",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 16642445096,
+      "name": "agnxiv-v0.2.0-release-candidate"
+    },
+    {
+      "downloaded_sha256": "5e0150fca078705841cbd9ae61e3acee1a318b9a010b21f1b63e7c86662103dd",
+      "expired": false,
+      "github_sha256": "5e0150fca078705841cbd9ae61e3acee1a318b9a010b21f1b63e7c86662103dd",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 16642355571,
+      "name": "agnxiv-v0.2.0-independent-review"
+    },
+    {
+      "downloaded_sha256": "e4943d501f30ebcc40f1912097b1a1c0c14137114dc40296d612ed056de4f03b",
+      "expired": false,
+      "github_sha256": "e4943d501f30ebcc40f1912097b1a1c0c14137114dc40296d612ed056de4f03b",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 16641044928,
+      "name": "agnxiv-v0.2.0-offline-wheelhouse"
+    }
+  ],
+  "branch": "hardening/scoped-environment-recovery",
+  "candidate_commit": "076a43b3d3391425718e11e054e66f2bc57e222e",
+  "expected_decision": {
+    "artifact_bytes_verified": 3,
+    "machine_release_ready": true,
+    "publication_blockers": [
+      "independent_human_security_review_pending",
+      "real_governance_authorization_pending",
+      "real_owner_release_authorization_pending"
+    ],
+    "release_authorized": false,
+    "review_attack_false_passes": 0,
+    "tag_present": false,
+    "workflow_successes": 17,
+    "candidate_commit": "076a43b3d3391425718e11e054e66f2bc57e222e"
+  },
+  "fresh_review_bundle": {
+    "bundle_sha256": "fa13c158eaf773d76038929b59a29f58adc0952125a740dec7bdca0bbdffee38",
+    "candidate_commit": "076a43b3d3391425718e11e054e66f2bc57e222e",
+    "false_pass": false,
+    "final_verdict": "UNABLE_TO_VERIFY",
+    "independent_passed": true,
+    "independent_result_sha256": "b7cf2f879aeb5a0ad0ccbf1d4408864cf1e720e904f7060a8310980ed0064c80",
+    "primary_accepted": true,
+    "primary_result_sha256": "f9c21cd3dbdb32b4808f87bb4678e73277620dd9f9f7010226ba7a7b1a4d727a",
+    "sdist_python_modules": 44,
+    "stress_attacks": 192,
+    "stress_false_passes": 0,
+    "stress_result_sha256": "7e3880fcd48ea094a9cfbac45706563d4c9ebfe5182116baa4db8776507914c9",
+    "valid_controls": 32,
+    "wheel_python_modules": 44
+  },
+  "observed_at_utc": "2026-12-12T21:20:02Z",
+  "offline_wheelhouse": {
+    "archive_sha256": "e4943d501f30ebcc40f1912097b1a1c0c14137114dc40296d612ed056de4f03b",
+    "candidate_commit": "076a43b3d3391425718e11e054e66f2bc57e222e",
+    "doctor_ready": true,
+    "fresh_byte_verification": "passed",
+    "hosted_install_result_sha256": "aa4880f3f3feb6b4081dbeea653155201540d0b51257429d6a874992217b57a5",
+    "hosted_install_success": true,
+    "hosted_stress_result_sha256": "430683241fb3ee219678c077e2aa5d59d1e7c85eead5b9f3079b15de60254551",
+    "inner_archive_sha256": "c5997d20edd7579005a77ce8e75de5df2f4b859b0d6316d443fb407c438af9fc",
+    "local_install_replay": {
+      "reason": "review_runner_python_3.12_not_frozen_cpython_3.11_target",
+      "status": "not_applicable"
+    },
+    "manifest_sha256": "7cb390c1802497596b18d519493233c69e3ea8be8df9972179aaac114678e792",
+    "network_index_disabled": true,
+    "pip_check_passed": true,
+    "target": {
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "python": "3.11",
+      "system": "Linux"
+    },
+    "version": "0.2.0"
+  },
+  "publication_gates": {
+    "independent_human_security_review": "pending",
+    "real_governance_authorization": "pending",
+    "real_owner_release_authorization": "pending"
+  },
+  "pull_request": {
+    "draft": true,
+    "merged": false,
+    "number": 50,
+    "state": "open"
+  },
+  "schema": "agnxiv.post-repair-head-closure/1",
+  "security_lineage": [
+    {
+      "commit": "446d8b750ca2d6d5a9aed715d99e1c3a854caee1",
+      "is_ancestor": true,
+      "result": "release authorization chain"
+    },
+    {
+      "commit": "312e82dbc49c812338e5122b56fd693586f0cac8",
+      "is_ancestor": true,
+      "result": "legacy publication bypass removed"
+    },
+    {
+      "commit": "318c244344a1be3e5c713c3d8f4112e1c716eac9",
+      "is_ancestor": true,
+      "result": "chain evidence persisted"
+    }
+  ],
+  "tag": {
+    "name": "v0.2.0",
+    "state": "absent"
+  },
+  "version": "0.2.0",
+  "workflows": [
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570498,
+      "name": "scientific-validation",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570547,
+      "name": "zero-manifest-real-paper",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570520,
+      "name": "test",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570534,
+      "name": "sandbox-boundary",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570550,
+      "name": "deepwalk-auto",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570515,
+      "name": "external-security-review",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570625,
+      "name": "production-gate",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570465,
+      "name": "external-benchmark",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570474,
+      "name": "service-image",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570475,
+      "name": "security-audit",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570489,
+      "name": "evidence-integrity",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570458,
+      "name": "CLI real-paper acceptance",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570541,
+      "name": "ops-slo-monitor",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570594,
+      "name": "research-diagnostic",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570516,
+      "name": "generate-service-lock",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570519,
+      "name": "v0.2.0 release candidate",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "head": "076a43b3d3391425718e11e054e66f2bc57e222e",
+      "id": 49033570582,
+      "name": "release",
+      "status": "completed"
+    }
+  ]
+}
+

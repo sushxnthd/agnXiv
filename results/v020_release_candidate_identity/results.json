@@ -1,0 +1,9 @@
+{
+  "accepted_controls": 3,
+  "false_passes": 0,
+  "false_rejects": 0,
+  "overall_passed": true,
+  "rejected_cases": 21,
+  "schema": "agnxiv.release-candidate-identity-matrix/1",
+  "total_cases": 24
+}

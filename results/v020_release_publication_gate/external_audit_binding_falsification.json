@@ -1,0 +1,13 @@
+{
+  "attack": "external audit changed to definitive VERIFIED; manifest digest and GitHub metadata size rebound",
+  "manifest_acceptance_remained": {
+    "false_pass": false,
+    "final_verdict": "UNABLE_TO_VERIFY"
+  },
+  "mutated_external_verdict": "VERIFIED",
+  "old_gate_accepted": true,
+  "parent_commit": "fbeed3b805a20132d749177cea7c9a5d6b5605d3",
+  "repaired_gate_error": "external final verdict is not conservative abstention",
+  "repaired_gate_rejected": true,
+  "schema": "agnxiv.publication-external-audit-binding-falsification/1"
+}

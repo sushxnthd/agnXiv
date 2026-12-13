@@ -1,15 +1,230 @@
 from __future__ import annotations
 
 import base64
+import copy
+import json
+import zipfile
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
+from agnxiv.attestation import canonical_json_sha256
 from agnxiv.registry import PublicationBinding
-from agnxiv.service.app import create_app
+from agnxiv.service.app import _validate_worker_result, create_app
 from agnxiv.service.config import ServiceConfig
 from agnxiv.service.db import Job, JobStore
 from agnxiv.service.dispatcher import GitHubActionsDispatcher
+
+
+def _worker_bundle(
+    authority: str | None,
+    commit: str,
+    *,
+    discovery: dict | None = None,
+) -> dict:
+    claim = {
+        "id": "C1",
+        "text": "Accuracy is 0.9",
+        "metric": "accuracy",
+        "reported_value": 0.9,
+    }
+    return {
+        "verification_authority": authority,
+        "authority_evidence_sha256": (
+            canonical_json_sha256(discovery) if discovery is not None else None
+        ),
+        "claim": claim,
+        "manuscript": {
+            "name": "paper.pdf",
+            "sha256": "c" * 64,
+            "size_bytes": 1234,
+        },
+        "provenance": {
+            "tree_digest": "a" * 64,
+            "git": {"commit": commit, "dirty": False},
+            "files": [],
+            "file_count": 0,
+            "total_bytes": 0,
+        },
+        "environment": {},
+        "record": {
+            "claim": claim,
+            "policy": {"kind": "absolute", "tolerance": 0.01},
+            "observations": [{"value": 0.9}],
+            "verdict": "VERIFIED",
+            "expected": 0.9,
+            "observed_mean": 0.9,
+            "absolute_error": 0.0,
+            "relative_error": 0.0,
+            "rationale": "matched",
+        },
+    }
+
+
+def _worker_job(mode: str, commit: str) -> Job:
+    return Job(
+        id="00000000-0000-0000-0000-000000000099",
+        api_key_hash="hash",
+        status="running",
+        mode=mode,
+        repository="owner/repo",
+        repository_ref=commit,
+        arxiv_id="2601.00001",
+        spec_path=None,
+    )
+
+
+def _auto_result(commit: str, discovery: dict) -> dict:
+    return {
+        "kind": "verification",
+        "zero_manifest": True,
+        "manuscript_identity": {
+            "arxiv_id": "2601.00001",
+            "sha256": "c" * 64,
+            "expected_sha256": None,
+            "identity_verified": False,
+        },
+        "discovery": discovery,
+        "bundle": _worker_bundle("auto_planned", commit, discovery=discovery),
+    }
+
+
+def test_worker_authority_must_match_verification_mode() -> None:
+    commit = "a" * 40
+    discovery = {"claim_id": "C1", "metric": "accuracy", "regex": "x"}
+    auto_result = _auto_result(commit, discovery)
+    assert _validate_worker_result(
+        _worker_job("auto_verify", commit), "succeeded", auto_result
+    ) is not None
+
+    auto_result["bundle"]["verification_authority"] = None
+    try:
+        _validate_worker_result(
+            _worker_job("auto_verify", commit), "succeeded", auto_result
+        )
+    except ValueError as exc:
+        assert "invalid verification authority" in str(exc)
+    else:
+        raise AssertionError("missing worker authority was accepted")
+
+    spec_result = {
+        "kind": "verification",
+        "bundle": _worker_bundle("repository_supplied", commit),
+    }
+    assert _validate_worker_result(
+        _worker_job("verify_spec", commit), "succeeded", spec_result
+    ) is not None
+
+    spec_result["bundle"]["verification_authority"] = "auto_planned"
+    try:
+        _validate_worker_result(
+            _worker_job("verify_spec", commit), "succeeded", spec_result
+        )
+    except ValueError as exc:
+        assert "invalid verification authority" in str(exc)
+    else:
+        raise AssertionError("repository worker claimed auto-planned authority")
+
+
+def test_worker_rejects_cross_locator_authority_substitution() -> None:
+    commit = "b" * 40
+    locator_a = {"claim_id": "C1", "metric": "accuracy", "regex": "A"}
+    locator_b = {"claim_id": "C2", "metric": "f1", "regex": "B"}
+    result = _auto_result(commit, locator_b)
+    result["bundle"] = _worker_bundle("auto_planned", commit, discovery=locator_a)
+
+    try:
+        _validate_worker_result(
+            _worker_job("auto_verify", commit), "succeeded", result
+        )
+    except ValueError as exc:
+        assert (
+            "not bound to its frozen locator" in str(exc)
+            or "locator claim" in str(exc)
+        )
+    else:
+        raise AssertionError("cross-locator authority substitution was accepted")
+
+
+def test_preserved_legacy_real_paper_bundle_cannot_be_silently_upgraded() -> None:
+    archive = Path("research/evidence/hosted-real-paper/run-40116884857.zip")
+    with zipfile.ZipFile(archive) as zipped:
+        payload = json.loads(zipped.read("zero-manifest-real.json"))
+    item = payload["result"]
+    bundle = copy.deepcopy(item["bundle"])
+    discovery = item["discovery"]
+    commit = bundle["provenance"]["git"]["commit"]
+    job = _worker_job("auto_verify", commit)
+    job.arxiv_id = item["manuscript_identity"]["arxiv_id"]
+
+    legacy = {
+        "kind": "verification",
+        "zero_manifest": True,
+        "manuscript_identity": item["manuscript_identity"],
+        "discovery": discovery,
+        "bundle": copy.deepcopy(bundle),
+    }
+    try:
+        _validate_worker_result(job, "needs_review", legacy)
+    except ValueError as exc:
+        assert "invalid verification authority" in str(exc)
+    else:
+        raise AssertionError("legacy bundle without authority was accepted")
+
+    label_only = copy.deepcopy(legacy)
+    label_only["bundle"]["verification_authority"] = "auto_planned"
+    try:
+        _validate_worker_result(job, "needs_review", label_only)
+    except ValueError as exc:
+        assert "not bound to its frozen locator" in str(exc)
+    else:
+        raise AssertionError("label-only legacy authority upgrade was accepted")
+
+    exact = copy.deepcopy(label_only)
+    exact["bundle"]["authority_evidence_sha256"] = canonical_json_sha256(discovery)
+    assert _validate_worker_result(job, "needs_review", exact) is not None
+
+
+def test_worker_rejects_cross_scientific_object_substitutions() -> None:
+    commit = "d" * 40
+    locator = {"claim_id": "C1", "metric": "accuracy", "regex": "x"}
+    job = _worker_job("auto_verify", commit)
+
+    wrong_paper = _auto_result(commit, locator)
+    wrong_paper["manuscript_identity"]["arxiv_id"] = "2601.99999v2"
+    with pytest.raises(ValueError, match="requested arXiv job"):
+        _validate_worker_result(job, "succeeded", wrong_paper)
+
+    wrong_digest = _auto_result(commit, locator)
+    wrong_digest["bundle"]["manuscript"]["sha256"] = "e" * 64
+    with pytest.raises(ValueError, match="callback manuscript"):
+        _validate_worker_result(job, "succeeded", wrong_digest)
+
+    wrong_claim_locator = {**locator, "claim_id": "C2"}
+    wrong_claim = _auto_result(commit, wrong_claim_locator)
+    with pytest.raises(ValueError, match="locator claim"):
+        _validate_worker_result(job, "succeeded", wrong_claim)
+
+    wrong_metric_locator = {**locator, "metric": "f1"}
+    wrong_metric = _auto_result(commit, wrong_metric_locator)
+    with pytest.raises(ValueError, match="locator metric"):
+        _validate_worker_result(job, "succeeded", wrong_metric)
+
+    additional = _auto_result(commit, locator)
+    second_locator = {"claim_id": "C1", "metric": "accuracy", "regex": "y"}
+    second_bundle = _worker_bundle("auto_planned", commit, discovery=second_locator)
+    second_bundle["manuscript"]["sha256"] = "f" * 64
+    additional["additional_verifications"] = [
+        {"discovery": second_locator, "bundle": second_bundle}
+    ]
+    with pytest.raises(ValueError, match="callback manuscript"):
+        _validate_worker_result(job, "succeeded", additional)
+
+    assert _validate_worker_result(
+        job, "succeeded", _auto_result(commit, locator)
+    ) is not None
 
 
 def _productionish_config(database_url: str, *, issuer: str | None = None) -> ServiceConfig:

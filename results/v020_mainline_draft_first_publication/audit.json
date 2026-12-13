@@ -1,0 +1,30 @@
+{
+  "attack_cases": 160,
+  "false_passes": 0,
+  "false_rejects": 0,
+  "method": "zero-production-import in-memory verifier",
+  "mutation_families": [
+    "extra_asset",
+    "missing_asset",
+    "duplicate_asset",
+    "incomplete_asset",
+    "metadata_size",
+    "manifest_schema",
+    "manifest_version",
+    "manifest_tag",
+    "manifest_commit",
+    "manifest_artifacts",
+    "manifest_image",
+    "manifest_constraints",
+    "manifest_gate_set",
+    "manifest_gate_value",
+    "checksum_missing",
+    "checksum_duplicate",
+    "checksum_traversal",
+    "checksum_absolute",
+    "checksum_digest",
+    "payload_mutation"
+  ],
+  "schema": "agnxiv.mainline-publication-audit/1",
+  "valid_controls": 8
+}

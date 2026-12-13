@@ -107,6 +107,10 @@ def build_verification_statement(bundle: Any) -> dict[str, Any]:
                 else None
             ),
             "claim": bundle.claim.model_dump(mode="json"),
+            "verificationAuthority": {
+                "kind": bundle.verification_authority,
+                "evidenceSha256": bundle.authority_evidence_sha256,
+            },
             "verificationPolicy": record.policy.model_dump(mode="json"),
             "result": {
                 "verdict": record.verdict.value,
