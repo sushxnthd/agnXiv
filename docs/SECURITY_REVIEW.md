@@ -65,6 +65,15 @@ cannot authorize release. The handoff is logistics and integrity tooling, not
 evidence that an independent reviewer has examined or approved the system. See
 `docs/V020_INDEPENDENT_SECURITY_REVIEW_HANDOFF_RESULT.md`.
 
+The historical packet was subsequently found to bind an older candidate.  The
+same prospectively frozen contract has therefore been replayed against current
+17/17-green candidate `69413bb4` and hosted review artifact `16657468702`.
+The downloaded artifact matched GitHub's digest, and the refreshed packet
+rejected all 1,024 frozen receipt mutations with zero independent-checker
+disagreements.  This repairs reviewer logistics only; the human review is
+still pending.  See
+`docs/V020_CURRENT_HEAD_SECURITY_REVIEW_HANDOFF_RESULT.md`.
+
 The same closed receipt contract is now exposed by the installable CLI through
 `agnxiv verify-review-receipt`. The installed-wheel gate reproduces all 1,024
 adversarial classifications and both controls exactly, writes decisions
