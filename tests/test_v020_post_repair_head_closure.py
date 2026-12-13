@@ -5,7 +5,6 @@ import importlib.util
 import json
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 PRIMARY = ROOT / "scripts/verify_v020_post_repair_head_closure.py"
 AUDIT = ROOT / "scripts/audit_v020_post_repair_head_closure.py"
