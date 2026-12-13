@@ -4,6 +4,26 @@ This ledger records the current significance, competitive, and evidence gates
 for agnXiv's single active v0.2.0 validation/production kernel. It is cumulative;
 the status changes only when durable evidence changes the assessment.
 
+## 2026-12-13 — post-repair exact-byte closure
+
+| Gate | Status | Current evidence | Consequence / next decisive test |
+|---|---|---|---|
+| Significance | PASS (launch-critical persistence repair) | The exact closure bound `aa57bc4`, but the branch advanced to `076a43b` for a one-line Ruff repair. Three newly emitted artifacts were downloaded and reconstructed rather than inheriting older evidence. See `docs/V020_POST_REPAIR_HEAD_CLOSURE_RESULT.md`. | The repaired historical head reproduces machine readiness. Later protocol/result commits remain tooling lineage, not relabelled release candidates. |
+| Competitive | PASS for exact reproducible release evidence; UNKNOWN for external process | Fresh byte reconstruction, independent implementation, offline installation evidence, verifier-side trust roots, and conservative abstention meet the narrow reproducible-release baseline. | More internal tooling cannot establish reviewer independence, governance, or owner intent. Obtain the three real external records. |
+| Evidence | PASS for audited `076a43b`; FAIL/UNKNOWN for publication authority | 17/17 workflows; three GitHub/download digests equal; 44/44 package modules equal; real verdict `UNABLE_TO_VERIFY`; 0/192 bundle attacks; 32/32 controls; 0/30 decision attacks. `release_authorized=false`. | Independent human review, real governance authorization, and real owner authorization remain mandatory and unsatisfied. |
+
+### Strongest counterexamples and rival explanations
+
+- Workflow success was not accepted as byte closure; all three post-repair
+  archives were downloaded and independently reconstructed.
+- The scientific example still abstains, so the result establishes safe product
+  behavior for one case, not broad claim-verification coverage.
+- The protocol/result commits advance the research branch after the audited
+  head. They are evidence tooling and are not silently promoted to candidate
+  status.
+- Fixture signatures cannot establish real reviewer independence, governance
+  honesty, protected key custody, or owner intent.
+
 ## 2026-12-12 — exact current-head release closure
 
 | Gate | Status | Current evidence | Consequence / next decisive test |
