@@ -27,6 +27,14 @@ not claims about the existing public artifact.
 
 ### Release verification
 
+- The installed CLI now exposes `agnxiv prepare-review-receipt`, which derives
+  exact candidate, handoff, review-bundle, and required-attack-class bindings
+  from a review handoff. It requires explicit independence and checklist
+  confirmations, accepts only handoff-scoped reviewed artifacts, refuses blank
+  findings and overwrite, and validates the closed receipt before atomic
+  export. The unsigned output records reviewer assertions but cannot
+  authenticate them or authorize release.
+
 - The current secure v0.2.0 head now has an exact-byte release closure after
   the authorization-chain and legacy-bypass repairs: 17/17 hosted workflows,
   three downloaded artifact digests, 44/44 wheel/sdist modules, a conservative

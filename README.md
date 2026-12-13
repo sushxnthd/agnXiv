@@ -128,6 +128,21 @@ Before any sandboxed run, verify the local prerequisites explicitly:
 An independent security reviewer can validate a commit-bound handoff receipt
 offline, without Docker or a source checkout:
 
+    agnxiv prepare-review-receipt handoff.json \
+      --reviewer "External Reviewer" \
+      --decision approved \
+      --findings-file findings.txt \
+      --reviewed-artifact SECURITY.md \
+      --reviewed-artifact docs/SECURITY_REVIEW.md \
+      --confirm-independent \
+      --confirm-all-required-attack-classes \
+      --output receipt.json
+
+The preparation command derives the exact candidate, handoff, bundle, and
+required-attack-class bindings from the handoff. It refuses unknown artifacts,
+missing confirmations, blank findings, and output overwrite. It records the
+reviewer's assertions; it does not establish that those assertions are true.
+
     agnxiv verify-review-receipt handoff.json receipt.json \
       --output review-decision.json
 

@@ -76,6 +76,49 @@ def canonical(value: object) -> bytes:
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
+def prepare_review_receipt(
+    handoff: dict[str, Any],
+    *,
+    reviewer: str,
+    decision: str,
+    reviewed_artifacts: list[str],
+    findings: str,
+    confirm_independent: bool,
+    confirm_all_required_attack_classes: bool,
+) -> dict[str, Any]:
+    """Build a handoff-bound unsigned receipt without granting authority."""
+    require(confirm_independent is True, "explicit independence confirmation required")
+    require(
+        confirm_all_required_attack_classes is True,
+        "explicit required-attack-class confirmation required",
+    )
+    require(isinstance(reviewer, str) and reviewer.strip() == reviewer and bool(reviewer), "reviewer")
+    require(isinstance(findings, str) and findings.strip(), "findings")
+    require(
+        isinstance(reviewed_artifacts, list)
+        and bool(reviewed_artifacts)
+        and all(isinstance(item, str) for item in reviewed_artifacts),
+        "reviewed artifacts",
+    )
+    bundle = handoff.get("review_bundle")
+    require(isinstance(bundle, dict), "review bundle")
+    receipt: dict[str, Any] = {
+        "schema": "agnxiv.independent-security-review-receipt/1",
+        "candidate_commit": handoff.get("candidate_commit"),
+        "handoff_content_sha256": handoff.get("content_sha256"),
+        "review_bundle_sha256": bundle.get("sha256"),
+        "reviewer": reviewer,
+        "independent": True,
+        "decision": decision,
+        "attack_classes": handoff.get("required_attack_classes"),
+        "reviewed_artifacts": reviewed_artifacts,
+        "findings": findings,
+    }
+    # Reuse the verifier as the single closed-schema authority before export.
+    verify_review_receipt(handoff, receipt)
+    return receipt
+
+
 def verify_review_receipt(
     handoff: dict[str, Any], receipt: dict[str, Any]
 ) -> dict[str, Any]:

@@ -4,6 +4,30 @@ This ledger records the current significance, competitive, and evidence gates
 for agnXiv's single active v0.2.0 validation/production kernel. It is cumulative;
 the status changes only when durable evidence changes the assessment.
 
+## 2026-12-13 — exact review-receipt preparation
+
+| Gate | Status | Current evidence | Consequence / next decisive test |
+|---|---|---|---|
+| Significance | PASS (release-facing usability) | `agnxiv prepare-review-receipt` derives every machine binding from the handoff, requires explicit human confirmations, restricts artifact names to the review scope, validates the closed schema, and atomically refuses overwrite. See `docs/V020_REVIEW_RECEIPT_PREPARATION_RESULT.md`. | A real reviewer no longer has to hand-author security-sensitive digests and checklist fields. This removes a concrete onboarding error path, not the external-review blocker. |
+| Competitive | PASS for bounded reviewer logistics; UNKNOWN externally | The command follows fail-closed CLI practice and reuses the verifier as the only schema authority. It neither invents a novel review method nor treats self-assertion as authentication. | Have an actual independent reviewer use the command, then authenticate the exact output through the separately anchored signed-receipt path. |
+| Evidence | PASS for local implementation scope; FAIL/UNKNOWN for real review | Eight focused CLI tests pass, including round-trip verification, confirmation refusal, traversal refusal, and overwrite refusal; Ruff is clean. Of 486 repository tests, 485 pass locally; the sole unexecuted parity case is blocked because the reused environment lacks the `build` module. `release_authorized` remains absent from the receipt and false in the verified decision. | Hosted gates must reproduce the full suite. Real reviewer identity, independence, findings, governance, and owner authorization remain unsatisfied. |
+
+### Strongest counterexamples and rival explanations
+
+- A command that merely filled JSON could silently create a malformed or
+  overbroad receipt. The implementation calls the production verifier before
+  export, and an out-of-scope traversal path is rejected without creating a
+  partial file.
+- Checkboxes could be mistaken for proof. The output is deliberately unsigned;
+  documentation states that confirmations are reviewer assertions, not
+  authenticated facts.
+- A valid prepared receipt still cannot authorize publication. Round-trip
+  verification returns `release_authorized=false`, and signed-review,
+  governance, and owner gates remain separate.
+- The local all-tests run is not reported as fully green: 485/486 passed, while
+  the artifact-parity test could not start because this reused environment did
+  not contain the `build` package. Hosted CI is the decisive reproduction.
+
 ## 2026-12-13 — post-repair exact-byte closure
 
 | Gate | Status | Current evidence | Consequence / next decisive test |

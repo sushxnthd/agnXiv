@@ -81,6 +81,15 @@ atomically, refuses overwrite, and retains `release_authorized=false`. This
 improves reviewer usability; it does not constitute or authenticate the review.
 See `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.
 
+The companion `agnxiv prepare-review-receipt` command removes manual copying of
+candidate, handoff, bundle, and attack-class identifiers. It requires explicit
+human assertions of independence and full checklist coverage, restricts
+reviewed-artifact names to the handoff scope, validates the completed closed
+schema, and writes atomically without overwrite. The unsigned receipt is still
+only a claim by the named reviewer: it does not authenticate identity,
+independence, competence, findings, or owner authorization. See
+`docs/V020_REVIEW_RECEIPT_PREPARATION_RESULT.md`.
+
 The optional `agnxiv verify-signed-review-receipt` command now authenticates
 the exact receipt body against an independently expected, closed,
 content-addressed reviewer registry and an active Ed25519 key. A 2026-12-11

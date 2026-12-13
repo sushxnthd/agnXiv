@@ -21,6 +21,7 @@ from .pipeline import inspect_project, verify_with_command
 from .preprint import parse_arxiv_reference
 from .review import (
     ReceiptError,
+    prepare_review_receipt,
     verify_owner_release_authorization,
     verify_review_governance_authorization,
     verify_review_receipt,
@@ -182,6 +183,65 @@ def doctor_command() -> None:
     typer.echo(json.dumps(readiness, indent=2))
     if not readiness["ready"]:
         raise typer.Exit(code=2)
+
+
+@app.command("prepare-review-receipt")
+def prepare_review_receipt_command(
+    handoff: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    reviewer: Annotated[str, typer.Option(help="Human reviewer's displayed identity.")],
+    decision: Annotated[
+        str,
+        typer.Option(help="Review outcome: approved or changes_required."),
+    ],
+    findings_file: Annotated[
+        Path,
+        typer.Option(exists=True, dir_okay=False, readable=True, help="Non-empty findings text."),
+    ],
+    reviewed_artifact: Annotated[
+        list[str],
+        typer.Option(help="Reviewed handoff-scope path; repeat for each artifact."),
+    ],
+    output: Annotated[Path, typer.Option(dir_okay=False, help="New unsigned receipt path.")],
+    confirm_independent: Annotated[
+        bool,
+        typer.Option(help="Confirm that the named reviewer is independent."),
+    ] = False,
+    confirm_all_required_attack_classes: Annotated[
+        bool,
+        typer.Option(help="Confirm examination of every handoff-required attack class."),
+    ] = False,
+) -> None:
+    """Prepare an exact unsigned receipt after explicit human confirmations."""
+    if output.exists():
+        raise typer.BadParameter("refusing to overwrite an existing receipt")
+    try:
+        handoff_value = json.loads(handoff.read_text(encoding="utf-8"))
+        if not isinstance(handoff_value, dict):
+            raise ReceiptError("handoff must be a JSON object")
+        receipt = prepare_review_receipt(
+            handoff_value,
+            reviewer=reviewer,
+            decision=decision,
+            reviewed_artifacts=reviewed_artifact,
+            findings=findings_file.read_text(encoding="utf-8"),
+            confirm_independent=confirm_independent,
+            confirm_all_required_attack_classes=confirm_all_required_attack_classes,
+        )
+    except (OSError, json.JSONDecodeError, ReceiptError) as exc:
+        typer.echo(json.dumps({"receipt_prepared": False, "release_authorized": False, "error": str(exc)}, sort_keys=True))
+        raise typer.Exit(code=2) from exc
+    _write_export(output, receipt)
+    typer.echo(
+        json.dumps(
+            {
+                "receipt_prepared": True,
+                "candidate_commit": receipt["candidate_commit"],
+                "release_authorized": False,
+                "next_step": "verify-review-receipt",
+            },
+            sort_keys=True,
+        )
+    )
 
 
 @app.command("verify-review-receipt")

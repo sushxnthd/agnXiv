@@ -50,6 +50,13 @@ Production grade means the system remains scientifically conservative and operat
   classification on the frozen 1,024-case matrix, passes a clean-wheel
   consumer test, and cannot authorize release. See
   `docs/V020_INSTALLED_REVIEW_RECEIPT_GATE_RESULT.md`.
+- [x] An external reviewer can prepare the exact closed-schema receipt without
+  manually copying candidate, handoff, bundle, or attack-class identifiers.
+  The CLI requires explicit independence and complete-checklist confirmations,
+  rejects out-of-scope artifacts and blank findings, refuses overwrite, and
+  reuses the receipt verifier before atomic export. This is logistics tooling,
+  not review evidence or release authority. See
+  `docs/V020_REVIEW_RECEIPT_PREPARATION_RESULT.md`.
 - [x] The installed wheel can authenticate a signed receipt against an exact,
   independently expected, handoff-bound reviewer registry and Ed25519 key
   while remaining fail-closed. A later coherent-substitution falsification
