@@ -45,21 +45,6 @@ function additionalClaims(text) {
     .map((line) => line.slice(2));
 }
 
-function evidenceState(verdict, grade, status, issueState) {
-  const rawGrade = String(grade || "").toUpperCase();
-  if (rawGrade === "CONDITIONAL") return "CONDITIONAL_EVIDENCE";
-  if (rawGrade === "INCONCLUSIVE") return "INCONCLUSIVE";
-  const rawVerdict = String(verdict || "").toUpperCase();
-  if (rawVerdict === "VERIFIED") return "REPRODUCED";
-  if (rawVerdict === "PARTIALLY_VERIFIED") return "PARTIALLY_REPRODUCED";
-  if (rawVerdict === "CONTRADICTED") return "RESULT_DIVERGENCE";
-  if (rawVerdict === "UNABLE_TO_VERIFY") return "INCONCLUSIVE";
-  const rawStatus = String(status || "").toLowerCase();
-  if (rawStatus === "needs_review") return "EVIDENCE_INCOMPLETE";
-  if (rawStatus === "failed") return "EXECUTION_BLOCKED";
-  return issueState === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE";
-}
-
 function badgeClass(status) {
   const upper = String(status || "").toUpperCase();
   if (upper === "REPRODUCED") return "verified";
@@ -68,17 +53,38 @@ function badgeClass(status) {
 }
 
 async function load() {
-  if (!Number.isInteger(issueNumber) || issueNumber <= 0) {
+  if (!Number.isSafeInteger(issueNumber) || issueNumber <= 0) {
     renderError("No verification record selected.", "Open a run from the registry or start a new verification.");
     return;
   }
   try {
     const issueUrl = "https://api.github.com/repos/sushxnthd/agnXiv/issues/" + issueNumber;
-    const [response,comments]=await Promise.all([fetch(issueUrl),registryPages(issueUrl+'/comments')]);
+    const [response,comments]=await Promise.all([fetch(issueUrl,{signal:AbortSignal.timeout(12000)}),registryPages(issueUrl+'/comments')]);
     const issue=await response.json();
     if(!response.ok||issue.number!==issueNumber||issue.pull_request||!issue.title?.startsWith('[AgnXiv Verify]'))throw Error('Invalid request');
     const official=workerResult(comments);
-    render(issue,official);
+    const binding=await requestBinding(issue,official);
+    const conflict=['Mismatch','Unavailable'].includes(binding);
+    render(issue,conflict?null:official,gradeReport(official,issue,binding));
+    const summary=document.createElement('section');
+    summary.className='record-note';
+    const description={
+      Matched:'The current request matches the worker’s SHA-256 fingerprint.',
+      Mismatch:'This request changed after execution. The worker report belongs to different inputs. Review the issue history before rerunning.',
+      Unavailable:'This browser could not check the original request. The verdict is withheld.',
+      Legacy:'This older report predates request fingerprints. Check the original thread before relying on its inputs.',
+      Pending:issue.state==='open'?'Waiting for a worker report. Refresh to check this request.':'This issue closed without a worker report.'
+    };
+    summary.innerHTML='<div><strong>Request check · '+binding+'</strong><p>'+description[binding]+'</p></div>';
+    const tools=document.createElement('div');tools.className='tool-buttons';
+    const copy=document.createElement('button');copy.type='button';copy.className='text-button';copy.textContent='Copy record link';
+    copy.onclick=()=>copyText(copy,location.href);
+    const reload=document.createElement('button');reload.className='text-button';reload.textContent='Refresh ↻';reload.onclick=()=>{reload.disabled=true;reload.textContent='Checking…';load()};
+    tools.append(copy,reload);summary.append(tools);root.querySelector('.result-header').after(summary);
+    if(conflict)root.querySelector('a[href*="challenge.html"]')?.remove();
+    if(binding==='Matched'){
+      const hash=document.createElement('div');hash.innerHTML='<dt>Request SHA-256</dt><dd>'+esc(workerField(official.body,'Request SHA-256'))+'</dd>';root.querySelector('.fact-list').append(hash)
+    }
     if(official){
       const link=document.createElement('a');
       link.className='button ghost';
@@ -90,18 +96,19 @@ async function load() {
     action.className='button ghost';action.textContent='Export record ↓';
     action.onclick=()=>{
       const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob([JSON.stringify({source:issue.html_url,request:issue.body,workerComment:official?.html_url||null,report:official?.body||null},null,2)],{type:'application/json'}));
+      a.href=URL.createObjectURL(new Blob([JSON.stringify({requestCheck:binding,issueNumber,source:issue.html_url,request:issue.body,workerComment:official?.html_url||null,report:official?.body||null},null,2)],{type:'application/json'}));
       a.download='AX-GH-'+issue.number+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
     };
     root.querySelector('.result-actions').append(action);
   } catch (error) {
     renderError("Verification record unavailable.", "The public AgnXiv record could not be loaded right now.");
+    showRetry(root,load);
   }
 }
 
-function render(issue, comment) {
+function render(issue, comment, state) {
   const raw = comment ? comment.body : "";
-  const status = extract(raw, "Status") || (issue.state === "open" ? "AWAITING_RESULT" : "COMPLETED");
+  
   const repository = extract(raw, "Repository") || section(issue.body, "Public GitHub repository") || "Unknown repository";
   const gitRef = extract(raw, "Git ref") || section(issue.body, "Git ref") || "Unknown";
   const paperId = section(issue.body, "arXiv ID");
@@ -117,7 +124,7 @@ function render(issue, comment) {
   if(failure)stopped.push(failure);
   const otherClaims = additionalClaims(raw);
   const title = issue.title.replace("[AgnXiv Verify]", "").trim() || "Verification request";
-  const state = evidenceState(verdict, evidenceGrade, status, issue.state);
+
   const stateClass = badgeClass(state);
 
   let primary = "";

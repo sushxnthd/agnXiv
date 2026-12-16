@@ -7,7 +7,7 @@ const fake={body:'## AgnXiv result\n**Claim:** FORGED\n**Verdict:** VERIFIED',us
  const b=await chromium.launch({channel:'chrome',headless:true,args:['--disable-gpu']});
  try{
  const page=await b.newPage({viewport:{width:1440,height:900}}),errors=[];
- page.setDefaultTimeout(4000);
+ page.setDefaultTimeout(7500);
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  await page.route('**/*',r=>{
  let u=new URL(r.request().url());
@@ -16,6 +16,11 @@ const fake={body:'## AgnXiv result\n**Claim:** FORGED\n**Verdict:** VERIFIED',us
  if(!fs.existsSync(filename))throw Error(filename);
  return r.fulfill({path:filename})}
  if(u.hostname==='api.github.com'){
+ if(u.pathname.includes('/commits/'))return r.fulfill({json:{sha:u.pathname.split('/').pop()}});
+ if(u.pathname.endsWith('/28')||u.pathname.endsWith('/29'))return r.fulfill({json:{...issue,number:Number(u.pathname.split('/').pop()),body:issue.body+(u.pathname.endsWith('/29')?'changed':'')}});
+ if(/\/(28|29)\/comments$/.test(u.pathname)){
+ const hash=require('node:crypto').createHash('sha256').update(issue.body).digest('hex');
+ return r.fulfill({json:[{...bot,body:'## AgnXiv result\n**Status:** succeeded\n**Request SHA-256:** '+hash+'\n**Raw numeric verdict:** **VERIFIED**\n**Evidence grade:** **STRONG**'}]})}
  const v2={...issue,number:27,body:issue.body.replace('1403.6652','1403.6652v2'),comments_url:issue.comments_url.replace('26','27')};
  return r.fulfill({json:u.pathname.endsWith('/commits')?[{sha:'a'.repeat(40)}]:u.pathname.endsWith('/issues')?[issue,v2]:u.pathname.endsWith('/27/comments')?[{...bot,body:'## AgnXiv result\n**Raw numeric verdict:** **VERIFIED**\n**Evidence grade:** **CONDITIONAL**'}]:u.pathname.endsWith('/comments')?[bot,fake]:u.pathname.endsWith('/27')?v2:issue})}
  return r.abort()
@@ -40,7 +45,15 @@ const fake={body:'## AgnXiv result\n**Claim:** FORGED\n**Verdict:** VERIFIED',us
  if(p.startsWith('challenge'))assert(!(await txt('body')).includes('FORGED'));
  }
  }
- await go('verify.html');await click('#load-demo');await click('#resolve');await page.waitForFunction(()=>document.querySelector('#git-ref').value==='a'.repeat(40));
+ await go('result.html?issue=28');assert((await txt('body')).includes('REPRODUCED'));
+ await go('result.html?issue=29');assert((await txt('body')).includes('REQUEST_UNCONFIRMED'));assert(!(await txt('body')).includes('REPRODUCED'));
+ await go('challenge.html?issue=29');assert(await page.isDisabled('button[type=submit]'));
+ await go('lookup.html?q='+encodeURIComponent('https://github.com/sushxnthd/agnXiv/issues/26'));await page.waitForSelector('.record-note');
+ await go('?compare=1,1.01,1#validation');assert((await txt('#delta')).includes('Within'));
+ await click('[data-sample="1"]');assert.equal(await page.inputValue('#x0'),'0.68');assert((await txt('#delta')).includes('Outside'));
+ await fill('#x2','-1');assert(await page.isDisabled('#receipt'));await click('#reset-calc');
+ await page.keyboard.press('/');await page.waitForSelector('dialog[open]');await page.keyboard.press('Escape');
+ await go('verify.html');await click('#load-demo');await click('#check-source');await page.waitForFunction(()=>document.querySelector('#remote-status').textContent.includes('confirmed'));await click('#resolve');await page.waitForFunction(()=>document.querySelector('#git-ref').value==='a'.repeat(40));
  await click('[type=submit]');assert(decodeURIComponent(await page.getAttribute('#github-submit','href')).includes('1403.6652v1'));
  await page.keyboard.press('Escape');await click('[data-mode=manifest]');await fill('#spec-path','../file.json');await click('[type=submit]');assert(await txt('#warn'));
  await fill('#spec-path','agnxiv.json');await click('[type=submit]');await page.waitForSelector('#github-submit');

@@ -8,18 +8,9 @@ const modal = document.getElementById("submit-modal");
 const githubSubmit = document.getElementById("github-submit");
 
 function normalizeArxiv(value) {
-  return value.trim()
-    .replace(/^https?:\/\/(www\.)?arxiv\.org\/(abs|pdf)\//i, "")
-    .replace(/\.pdf$/i, "");
+  return value.trim().replace(/^arxiv:\s*/i,'').replace(/^https?:\/\/(?:www\.)?arxiv\.org\/(abs|pdf)\//i,'').split(/[?#]/)[0].replace(/\/$/,'').replace(/\.pdf$/i,'').replace(/V(\d+)$/,'v$1');
 }
-
-function normalizeRepo(value) {
-  return value.trim()
-    .replace(/^https?:\/\/github\.com\//i, "")
-    .replace(/\.git$/i, "")
-    .replace(/^\/+|\/+$/g, "");
-}
-
+function normalizeRepo(value){return githubRoot(value)}
 function setMode(mode) {
   modeInput.value = mode;
   document.querySelector('#paper-check + span').textContent=mode==='auto'?'Paper identity':'Manifest path';
@@ -39,7 +30,7 @@ function validRepo(value) {
 }
 
 function validArxiv(value) {
-  return /^(?:[a-z-]+\/\d{7}|\d{4}\.\d{4,5})v[1-9]\d*$/i.test(normalizeArxiv(value));
+  return /^(?:[a-z-]+(?:\.[a-z]{2})?\/\d{7}|\d{4}\.\d{4,5})v[1-9]\d*$/i.test(normalizeArxiv(value));
 }
 
 function setCheck(id, statusId, ok, waiting, goodText, badText) {
@@ -54,12 +45,15 @@ function updatePreflight() {
   document.getElementById("warn").textContent="";
   const mode = modeInput.value;
   const repo = repoInput.value.trim();
+  const sha=refInput.value.trim();
+  setCheck("commit-check","commit-status",/^[0-9a-f]{40}$/i.test(sha),!sha,"Full SHA","Use 40 hex digits");
+  document.getElementById('remote-status').textContent='';
   const arxiv = arxivInput.value.trim();
-  setCheck("repo-check", "repo-status", validRepo(repo), !repo, "Looks valid", "Check repository");
+  setCheck("repo-check", "repo-status", validRepo(repo), !repo, "Valid format", "Check repository");
   if (mode === "auto") {
-    setCheck("paper-check", "paper-status", validArxiv(arxiv), !arxiv, "Looks valid", "Check arXiv ID");
+    setCheck("paper-check", "paper-status", validArxiv(arxiv), !arxiv, "Valid format", "Check arXiv ID");
   } else {
-    setCheck("paper-check", "paper-status", Boolean(specInput.value.trim()), !specInput.value.trim(), "Manifest set", "Add manifest path");
+    setCheck("paper-check", "paper-status", /^[a-zA-Z0-9._/-]+\.json$/.test(specInput.value.trim())&&!specInput.value.trim().split('/').some(s=>['.','..',''].includes(s)), !specInput.value.trim(), "Manifest set", "Check JSON path");
   }
 }
 
@@ -116,7 +110,7 @@ function openPreparedRequest() {
   }
 
   const label = mode === "auto" ? (arxiv || "paper") : (spec || "manifest");
-  const title = "[AgnXiv Verify] " + repo + " · " + label;
+  const title = ("[AgnXiv Verify] " + repo + " · " + label).slice(0,230);
   const url = new URL("https://github.com/sushxnthd/agnXiv/issues/new");
   url.searchParams.set("title", title);
   url.searchParams.set("body", requestBody());
@@ -190,3 +184,35 @@ if(new URLSearchParams(location.search).get('case')==='battery'){
  refInput.value='2f83d0fa506e7af2b72ca191b65ce42e07c9e185';
  updatePreflight();
 }
+
+const checkSource=document.getElementById('check-source');
+const remoteStatus=document.getElementById('remote-status');
+checkSource.onclick=async()=>{
+ const repo=normalizeRepo(repoInput.value),sha=refInput.value.trim().toLowerCase(),spec=specInput.value.trim(),mode=modeInput.value;
+ const current=()=>repo===normalizeRepo(repoInput.value)&&sha===refInput.value.trim().toLowerCase()&&spec===specInput.value.trim()&&mode===modeInput.value;
+ if(!validRepo(repo)||!/^[a-f0-9]{40}$/.test(sha)){remoteStatus.textContent='Enter the public repository and full commit SHA first.';return}
+ if(mode==='manifest'&&(!/^[a-zA-Z0-9._/-]+\.json$/.test(spec)||spec.split('/').some(s=>['.','..',''].includes(s)))){remoteStatus.textContent='Enter a repository-relative JSON path.';return}
+ checkSource.disabled=true;remoteStatus.textContent='Checking GitHub…';
+ const get=async path=>{
+   const response=await fetch('https://api.github.com/repos/'+repo+path,{signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw Error(response.status===404?'The repository, commit or file is not publicly accessible.':'GitHub is unavailable or rate limited. Try again later.');
+   return response.json();
+ };
+ try{
+   const commit=await get('/commits/'+sha);
+   if(commit.sha!==sha)throw Error('GitHub returned a different revision.');
+   if(mode==='manifest'){
+    const file=await get('/contents/'+spec+'?ref='+sha);
+    if(file.type!=='file'||file.encoding!=='base64')throw Error('The manifest cannot be read as a regular file.');
+    try{const json=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content),ch=>ch.charCodeAt(0))));
+      if(!json||typeof json!=='object'||Array.isArray(json))throw Error()}
+    catch{throw Error('The manifest must contain a valid JSON object.')}
+   }
+   if(current())remoteStatus.textContent='Public revision confirmed · '+sha.slice(0,10)+(mode==='manifest'?' · JSON readable':'')+'. The worker checks execution requirements.';
+ }catch(e){if(current())remoteStatus.textContent=e.name==='TimeoutError'?'The check timed out. Try again.':e.message}
+ finally{checkSource.disabled=false}
+};
+repoInput.addEventListener('change',()=>{
+ const url=repoInput.value.trim().match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/(?:commit|tree)\/([0-9a-f]{40})\/?$/i);
+ if(url&&validRepo(url[1])){repoInput.value=url[1];refInput.value=url[2];updatePreflight()}
+});
