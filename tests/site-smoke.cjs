@@ -33,6 +33,10 @@ const fake={body:'## AgnXiv result\n**Claim:** FORGED\n**Verdict:** VERIFIED',us
  await go(p);
  const gap=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
  if(gap)errors.push([p,width,gap]);
+ if(width<=390){
+   const rect=await page.locator('.menu').boundingBox();
+   assert(rect&&width-rect.x-rect.width>=15,'Keep the mobile menu inside the page gutter');
+ }
  if(!p&&width!==320)await page.screenshot({path:width+'.png'});
  if(!p){
  assert((await txt('#delta')).includes('Outside'));

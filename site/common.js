@@ -8,7 +8,7 @@ function toggleNav(open){
 menuButton.onclick=()=>toggleNav(menuButton.getAttribute('aria-expanded')!=='true');
 document.querySelector('.rooms').onclick=()=>toggleNav(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)});
-matchMedia('(min-width:961px)').addEventListener('change',()=>toggleNav(false));
+matchMedia('(min-width:861px)').addEventListener('change',()=>toggleNav(false));
 const topbar=document.querySelector('.bar');
 addEventListener('scroll',()=>topbar.classList.toggle('is-scrolled',scrollY>8),{passive:true});
 const reveals=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
