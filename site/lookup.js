@@ -8,17 +8,11 @@ function esc(value) {
   })[char]);
 }
 
-function normalizeArxiv(value) {
-  return value.trim()
-    .replace(/^https?:\/\/(www\.)?arxiv\.org\/(abs|pdf)\//i, "")
-    .replace(/\.pdf$/i, "");
+function normalizeArxiv(value){return normalizePaper(value)}
+function issueNumberFromRecord(value){
+ const match=value.trim().match(/^(?:(?:AX-GH-|#)?|https:\/\/github\.com\/sushxnthd\/agnXiv\/issues\/|https:\/\/sushxnthd\.github\.io\/agnXiv\/result\.html\?issue=)(\d+)\/?$/i);
+ return match&&Number.isSafeInteger(+match[1])?+match[1]:null
 }
-
-function issueNumberFromRecord(value) {
-  const match = value.trim().match(/^(?:AX-GH-)?(\d+)$/i);
-  return match ? Number(match[1]) : null;
-}
-
 function section(body, heading) {
   const safe = heading.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
   const match = String(body || "").match(
@@ -35,22 +29,6 @@ function field(text, label) {
   return match ? match[1].replace(/[`*]/g, "").trim() : "";
 }
 
-function evidenceState(comment, issue) {
-  if (!comment) return issue.state === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE";
-  const grade=field(comment.body,"Evidence grade").replaceAll("*","").toUpperCase();
-  if (grade==="CONDITIONAL") return "CONDITIONAL_EVIDENCE";
-  if (grade==="INCONCLUSIVE") return "INCONCLUSIVE";
-  const verdict = (field(comment.body,"Raw numeric verdict")||field(comment.body,"Verdict")).replaceAll("*","").toUpperCase();
-  if (verdict === "VERIFIED") return "REPRODUCED";
-  if (verdict === "PARTIALLY_VERIFIED") return "PARTIALLY_REPRODUCED";
-  if (verdict === "CONTRADICTED") return "RESULT_DIVERGENCE";
-  if (verdict === "UNABLE_TO_VERIFY") return "INCONCLUSIVE";
-  const status = field(comment.body, "Status").toLowerCase();
-  if (status === "needs_review") return "EVIDENCE_INCOMPLETE";
-  if (status === "failed") return "EXECUTION_BLOCKED";
-  return issue.state === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE";
-}
-
 function badgeClass(state) {
   if (state === "REPRODUCED") return "verified";
   if (state === "RESULT_DIVERGENCE") return "failed";
@@ -59,7 +37,7 @@ function badgeClass(state) {
 
 async function loadIssueAttempt(issue) {
   const comment = workerResult(await registryPages(issue.comments_url));
-  const state = evidenceState(comment, issue);
+  const state = gradeReport(comment,issue,await requestBinding(issue,comment));
   return {
     paper: section(issue.body,"arXiv ID"),number: issue.number,
     state,
@@ -95,6 +73,7 @@ function renderRecord(arxiv, attempts, challenges) {
   else if(counts.PARTIALLY_REPRODUCED)overall="PARTIALLY_REPRODUCED";
 
   result.classList.remove("hidden");
+  if(counts.UNAVAILABLE||counts.REQUEST_UNCONFIRMED)overall='EVIDENCE_INCOMPLETE';
   if(new Set(attempts.map(a=>a.paper)).size>1)overall="MULTIPLE_VERSIONS";
   result.innerHTML =
     '<div class="lookup-record-head"><div><div class="eyebrow">Living evidence record</div>' +
@@ -126,13 +105,13 @@ let queryId=0;
 async function search(query) {
   const id=++queryId;
   const issueNumber = issueNumberFromRecord(query);
-  if (issueNumber && !query.includes(".")) {
+  if (issueNumber) {
     window.location.href = "./result.html?issue=" + issueNumber;
     return;
   }
 
   const arxiv = normalizeArxiv(query);
-  if(!/^(?:[a-z-]+\/\d{7}|\d{4}\.\d{4,5})(?:v[1-9]\d*)?$/i.test(arxiv)){
+  if(!/^(?:[a-z-]+(?:\.[a-z]{2})?\/\d{7}|\d{4}\.\d{4,5})(?:v[1-9]\d*)?$/i.test(arxiv)){
     result.classList.remove('hidden');result.textContent='Enter a paper ID such as 1403.6652 or a record such as AX-GH-26.';return;
   }
   if(location.protocol!=='file:')history.replaceState(null,'','?q='+encodeURIComponent(arxiv));
@@ -159,12 +138,20 @@ async function search(query) {
       renderNoRecord(arxiv);
       return;
     }
-    const attempts = await Promise.all(issues.map(loadIssueAttempt));
+    const attempts=[];
+    for(let i=0;i<issues.length;i+=4){
+      if(id!==queryId)return;
+      const batch=await Promise.all(issues.slice(i,i+4).map(item=>loadIssueAttempt(item).catch(()=>({
+        number:item.number,created:item.created_at,state:'UNAVAILABLE',repository:section(item.body,'Public GitHub repository'),paper:section(item.body,'arXiv ID')
+      }))));
+      attempts.push(...batch)
+    }
     attempts.sort((a, b) => new Date(b.created) - new Date(a.created));
     if(id===queryId)renderRecord(arxiv, attempts, challenges);
   } catch (error) {
     if(id!==queryId)return;
-    result.innerHTML = '<div class="lookup-empty"><h2>Registry temporarily unavailable.</h2><p>The public evidence index could not be loaded right now.</p></div>';
+    result.innerHTML = '<div class="lookup-empty"><h2>Registry temporarily unavailable.</h2><p>The public evidence index could not be loaded right now. <a class="raw-link" href="https://github.com/sushxnthd/agnXiv/issues">Open GitHub issues ↗</a></p></div>';
+    showRetry(result,()=>search(query));
   }
 }
 

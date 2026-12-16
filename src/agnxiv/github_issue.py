@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -106,6 +107,9 @@ def _summary(payload: dict) -> str:
         f"**Git ref:** `{request.get('repository_ref', 'unknown')}`",
     ]
 
+    if payload.get("request_sha256"):
+        lines.append(f"**Request SHA-256:** `{payload['request_sha256']}`")
+
     if error:
         lines.extend(["", f"**Error:** {error}"])
         return "\n".join(lines) + "\n"
@@ -198,6 +202,12 @@ def _summary(payload: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def request_digest(body: str) -> str:
+    """Bind the original issue text, allowing only GitHub newline normalization."""
+    normalized = body.replace("\r\n", "\n").replace("\r", "\n")
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
 def run_issue(event_path: str | Path, output_dir: str | Path) -> dict:
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
@@ -205,6 +215,14 @@ def run_issue(event_path: str | Path, output_dir: str | Path) -> dict:
     payload: dict
     try:
         request = read_issue_event(event_path)
+        if request.mode != "auto_plan" and not re.fullmatch(
+            r"[0-9a-fA-F]{40}", request.repository_ref
+        ):
+            raise ValueError("Execution requires a full 40-character commit SHA.")
+        if request.mode == "auto_verify" and not parse_arxiv_reference(
+            request.arxiv_id or ""
+        ).version:
+            raise ValueError("Auto-verify requires a versioned arXiv ID.")
         status, result = execute_job(
             mode=request.mode,
             repository=request.repository,
@@ -238,6 +256,13 @@ def run_issue(event_path: str | Path, output_dir: str | Path) -> dict:
             "result": None,
             "error": f"unexpected workflow failure: {type(exc).__name__}: {exc}",
         }
+
+    try:
+        original = json.loads(Path(event_path).read_text(encoding="utf-8"))["issue"]["body"]
+        if isinstance(original, str):
+            payload["request_sha256"] = request_digest(original)
+    except (OSError, KeyError, TypeError, ValueError):
+        pass
 
     (output / "result.json").write_text(
         json.dumps(payload, indent=2, sort_keys=True),

@@ -36,10 +36,12 @@ async function loadTarget() {
 
   try {
     const issueUrl = "https://api.github.com/repos/sushxnthd/agnXiv/issues/" + targetIssue;
-    const [response,comments]=await Promise.all([fetch(issueUrl),registryPages(issueUrl+'/comments')]);
+    const [response,comments]=await Promise.all([fetch(issueUrl,{signal:AbortSignal.timeout(12000)}),registryPages(issueUrl+'/comments')]);
     const issue=await response.json();
     if(!response.ok||issue.number!==targetIssue||issue.pull_request||!issue.title?.startsWith('[AgnXiv Verify]'))throw Error('Invalid request');
     const resultComment=workerResult(comments);
+    if(['Mismatch','Unavailable'].includes(await requestBinding(issue,resultComment)))throw Error('Request changed');
+    form.querySelector('button[type="submit"]').disabled=false;
     const raw = resultComment ? resultComment.body : "";
     target = {
       issue: targetIssue,
@@ -55,22 +57,14 @@ async function loadTarget() {
       (target.claim ? '<p class="challenge-claim">' + esc(target.claim) + '</p>' : '') + '</div>' +
       '<a href="./result.html?issue=' + targetIssue + '">Open record →</a>';
   } catch (error) {
-    box.innerHTML = '<strong>Target attempt unavailable.</strong><span>The public record could not be loaded.</span>';
+    box.innerHTML = '<strong>Target attempt unavailable.</strong><span>The public record could not be confirmed.</span>';
+    showRetry(box,loadTarget);
     form.querySelector('button[type="submit"]').disabled = true;
   }
 }
 
-function normalizeRepo(value) {
-  return value.trim()
-    .replace(/^https?:\/\/github\.com\//i, "")
-    .replace(/\.git$/i, "")
-    .replace(/^\/+|\/+$/g, "");
-}
-
-function validRepo(value) {
-  return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(normalizeRepo(value));
-}
-
+function normalizeRepo(value){return githubRoot(value)}
+function validRepo(value){return publicRepo(value)}
 function buildBody() {
   const repository = normalizeRepo(document.getElementById("challenge-repository").value);
   const ref = document.getElementById("challenge-ref").value.trim();
@@ -95,12 +89,12 @@ function buildBody() {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!target) return;
+  if (!target){document.getElementById('challenge-warning').textContent='Wait for the original attempt to load.';return}
   const repository = normalizeRepo(document.getElementById("challenge-repository").value);
   const ref = document.getElementById("challenge-ref").value.trim();
   const observed = document.getElementById("challenge-observed").value.trim();
   const rationale = document.getElementById("challenge-rationale").value.trim();
-  if(!validRepo(repository)||!ref||!observed||!rationale){
+  if(!validRepo(repository)||!/^(?!-)[A-Za-z0-9._/-]{1,200}$/.test(ref)||/\.\.|\/\/|\/$|\.lock$|\.$/.test(ref)||!observed||!rationale||/^###\s/m.test(rationale)){
     document.getElementById('challenge-warning').textContent='Check the owner/repository, revision, observed value and explanation.';return;
   }
   document.getElementById('challenge-warning').textContent='';
@@ -108,6 +102,7 @@ form.addEventListener("submit", (event) => {
   const url = new URL("https://github.com/sushxnthd/agnXiv/issues/new");
   url.searchParams.set("title", "[AgnXiv Challenge] " + target.attemptId);
   url.searchParams.set("body", buildBody());
+  if(url.href.length>7600){document.getElementById('challenge-warning').textContent='Shorten the description or link to a public log so the request fits in a GitHub URL.';return}
   document.getElementById("challenge-submit").href = url.toString();
 
   document.getElementById("challenge-summary").innerHTML =
