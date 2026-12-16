@@ -57,7 +57,7 @@ function evidenceState(verdict, grade, status, issueState) {
   const rawStatus = String(status || "").toLowerCase();
   if (rawStatus === "needs_review") return "EVIDENCE_INCOMPLETE";
   if (rawStatus === "failed") return "EXECUTION_BLOCKED";
-  return issueState === "open" ? "RUNNING" : "INCONCLUSIVE";
+  return issueState === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE";
 }
 
 function badgeClass(status) {
@@ -78,9 +78,10 @@ async function load() {
     const responses = await Promise.all([fetch(issueUrl), fetch(commentsUrl)]);
     if (!responses[0].ok) throw new Error("Issue not found");
     const issue = await responses[0].json();
-    const comments = responses[1].ok ? await responses[1].json() : [];
+    if(!responses[1].ok || issue.pull_request || !issue.title.startsWith("[AgnXiv Verify]")) throw Error("Unavailable");
+    const comments = await responses[1].json();
     const resultComment = [...comments].reverse().find((comment) =>
-      comment.body && comment.body.includes("## AgnXiv result")
+      comment.user?.login === "github-actions[bot]" && comment.user?.type === "Bot" && /^## AgnXiv result/m.test(comment.body || "")
     );
     render(issue, resultComment);
   } catch (error) {
@@ -90,7 +91,7 @@ async function load() {
 
 function render(issue, comment) {
   const raw = comment ? comment.body : "";
-  const status = extract(raw, "Status") || (issue.state === "open" ? "RUNNING" : "COMPLETED");
+  const status = extract(raw, "Status") || (issue.state === "open" ? "AWAITING_RESULT" : "COMPLETED");
   const repository = extract(raw, "Repository") || section(issue.body, "Public GitHub repository") || "Unknown repository";
   const gitRef = extract(raw, "Git ref") || section(issue.body, "Git ref") || "Unknown";
   const paperId = section(issue.body, "arXiv ID");

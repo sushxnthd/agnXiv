@@ -36,8 +36,11 @@ function field(text, label) {
 }
 
 function evidenceState(comment, issue) {
-  if (!comment) return issue.state === "open" ? "RUNNING" : "INCONCLUSIVE";
-  const verdict = field(comment.body, "Verdict").toUpperCase();
+  if (!comment) return issue.state === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE";
+  const grade=field(comment.body,"Evidence grade").replaceAll("*","").toUpperCase();
+  if (grade==="CONDITIONAL") return "CONDITIONAL_EVIDENCE";
+  if (grade==="INCONCLUSIVE") return "INCONCLUSIVE";
+  const verdict = (field(comment.body,"Raw numeric verdict")||field(comment.body,"Verdict")).replaceAll("*","").toUpperCase();
   if (verdict === "VERIFIED") return "REPRODUCED";
   if (verdict === "PARTIALLY_VERIFIED") return "PARTIALLY_REPRODUCED";
   if (verdict === "CONTRADICTED") return "RESULT_DIVERGENCE";
@@ -45,7 +48,7 @@ function evidenceState(comment, issue) {
   const status = field(comment.body, "Status").toLowerCase();
   if (status === "needs_review") return "EVIDENCE_INCOMPLETE";
   if (status === "failed") return "EXECUTION_BLOCKED";
-  return issue.state === "open" ? "RUNNING" : "INCONCLUSIVE";
+  return issue.state === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE";
 }
 
 function badgeClass(state) {
@@ -56,9 +59,10 @@ function badgeClass(state) {
 
 async function loadIssueAttempt(issue) {
   const response = await fetch(issue.comments_url + "?per_page=100");
-  const comments = response.ok ? await response.json() : [];
+  if(!response.ok) throw Error("Comments unavailable");
+    const comments = await response.json();
   const comment = [...comments].reverse().find((item) =>
-    item.body && item.body.includes("## AgnXiv result")
+    item.user?.login === "github-actions[bot]" && item.user?.type === "Bot" && /^## AgnXiv result/m.test(item.body || "")
   );
   const state = evidenceState(comment, issue);
   return {
@@ -77,9 +81,9 @@ async function loadIssueAttempt(issue) {
 function renderNoRecord(arxiv) {
   result.classList.remove("hidden");
   result.innerHTML =
-    '<div class="lookup-empty"><div class="eyebrow">No public evidence yet</div>' +
-    '<h2>AgnXiv has not recorded a verification attempt for ' + esc(arxiv) + '.</h2>' +
-    '<p>This is an absence of evidence, not evidence of failure. You can start the first public attempt.</p>' +
+    '<div class="lookup-empty"><div class="eyebrow">No match in recent issues</div>' +
+    '<h2>No recent verification found for ' + esc(arxiv) + '.</h2>' +
+    '<p>The lookup checks the latest 100 issues and pull requests. For older records, enter the issue number.</p>' +
     '<a class="button primary" href="./verify.html?arxiv=' + encodeURIComponent(arxiv) + '">Verify this paper</a></div>';
 }
 
@@ -119,7 +123,9 @@ function renderRecord(arxiv, attempts, challenges) {
     '<div class="lookup-actions"><a class="button primary" href="./verify.html?arxiv=' + encodeURIComponent(arxiv) + '">Add an independent attempt</a></div>';
 }
 
+let queryId=0;
 async function search(query) {
+  const id=++queryId;
   const issueNumber = issueNumberFromRecord(query);
   if (issueNumber && !query.includes(".")) {
     window.location.href = "./result.html?issue=" + issueNumber;
@@ -144,14 +150,16 @@ async function search(query) {
       item.title.startsWith("[AgnXiv Challenge]") &&
       normalizeArxiv(section(item.body, "Paper")) === arxiv
     );
+    if(id!==queryId)return;
     if (!issues.length) {
       renderNoRecord(arxiv);
       return;
     }
     const attempts = await Promise.all(issues.map(loadIssueAttempt));
     attempts.sort((a, b) => new Date(b.created) - new Date(a.created));
-    renderRecord(arxiv, attempts, challenges);
+    if(id===queryId)renderRecord(arxiv, attempts, challenges);
   } catch (error) {
+    if(id!==queryId)return;
     result.innerHTML = '<div class="lookup-empty"><h2>Registry temporarily unavailable.</h2><p>The public evidence index could not be loaded right now.</p></div>';
   }
 }

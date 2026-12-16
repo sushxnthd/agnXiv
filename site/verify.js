@@ -23,6 +23,7 @@ function normalizeRepo(value) {
 function setMode(mode) {
   modeInput.value = mode;
   document.querySelectorAll(".mode-option").forEach((button) => {
+    button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
     button.classList.toggle("active", button.dataset.mode === mode);
   });
   document.querySelectorAll(".auto-field").forEach((node) => node.classList.toggle("hidden", mode !== "auto"));
@@ -37,7 +38,7 @@ function validRepo(value) {
 }
 
 function validArxiv(value) {
-  return /^(?:[a-z-]+\/\d{7}|\d{4}\.\d{4,5})(?:v\d+)?$/i.test(normalizeArxiv(value));
+  return /^(?:[a-z-]+\/\d{7}|\d{4}\.\d{4,5})v[1-9]\d*$/i.test(normalizeArxiv(value));
 }
 
 function setCheck(id, statusId, ok, waiting, goodText, badText) {
@@ -49,6 +50,7 @@ function setCheck(id, statusId, ok, waiting, goodText, badText) {
 }
 
 function updatePreflight() {
+  document.getElementById("warn").textContent="";
   const mode = modeInput.value;
   const repo = repoInput.value.trim();
   const arxiv = arxivInput.value.trim();
@@ -93,6 +95,10 @@ function openPreparedRequest() {
   const ref = refInput.value.trim() || "main";
   const spec = specInput.value.trim();
 
+  const warning=document.getElementById('warn');
+  if(!/^[a-f0-9]{40}$/i.test(ref)){refInput.focus();warning.textContent='Pin the source to a full 40-character Git commit.';return}
+  if(mode==='auto'&&!validArxiv(arxiv)){arxivInput.focus();warning.textContent='Enter a versioned arXiv ID, such as 1403.6652v1.';return}
+  if(mode==='manifest'&&(!/^[a-zA-Z0-9._/-]+\.json$/.test(spec)||spec.split('/').some(s=>['.','..',''].includes(s)))){specInput.focus();warning.textContent='Choose a relative JSON path inside the repository.';return}
   if (!validRepo(repo)) {
     repoInput.focus();
     updatePreflight();
@@ -125,7 +131,7 @@ function openPreparedRequest() {
     "<div><span>" + entry[0] + "</span><b>" + escapeHtml(entry[1]) + "</b></div>"
   ).join("");
 
-  modal.classList.remove("hidden");
+  modal.classList.remove("hidden");document.querySelector("main").inert=true;document.querySelector("header").inert=true;document.querySelector("footer").inert=true;document.getElementById("modal-cancel").focus();
 }
 
 document.querySelectorAll(".mode-option").forEach((button) => {
@@ -138,19 +144,17 @@ form.addEventListener("submit", (event) => {
 });
 document.getElementById("load-demo").addEventListener("click", () => {
   setMode("auto");
-  arxivInput.value = "1403.6652";
+  arxivInput.value = "1403.6652v1";
   repoInput.value = "phanein/deepwalk";
   refInput.value = "6e6dff245e4692e9bea47e9017c1034e51afbf29";
   updatePreflight();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
-["modal-close", "modal-cancel"].forEach((id) => {
-  document.getElementById(id).addEventListener("click", () => modal.classList.add("hidden"));
-});
-modal.addEventListener("click", (event) => {
-  if (event.target === modal) modal.classList.add("hidden");
-});
-
+function dismiss(){modal.classList.add("hidden");document.querySelectorAll("main,header,footer").forEach(x=>x.inert=false);form.querySelector('[type=submit]').focus()}
+for(const id of ["modal-close","modal-cancel"])document.getElementById(id).onclick=dismiss;
+modal.addEventListener('click',e=>{if(e.target===modal)dismiss()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.classList.contains('hidden'))dismiss()});
+setMode("auto");
 const initialArxiv = new URLSearchParams(window.location.search).get("arxiv");
 if (initialArxiv) {
   arxivInput.value = normalizeArxiv(initialArxiv);

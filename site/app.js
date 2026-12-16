@@ -15,8 +15,11 @@ function field(text, label) {
 }
 
 function evidenceState(comment, issueState) {
-  if (!comment) return issueState === "open" ? "RUNNING" : "INCONCLUSIVE";
-  const verdict = field(comment.body, "Verdict").toUpperCase();
+  if (!comment) return issueState === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE";
+  const grade=field(comment.body,"Evidence grade").replaceAll("*","").toUpperCase();
+  if (grade==="CONDITIONAL") return "CONDITIONAL_EVIDENCE";
+  if (grade==="INCONCLUSIVE") return "INCONCLUSIVE";
+  const verdict = (field(comment.body,"Raw numeric verdict")||field(comment.body,"Verdict")).replaceAll("*","").toUpperCase();
   if (verdict === "VERIFIED") return "REPRODUCED";
   if (verdict === "PARTIALLY_VERIFIED") return "PARTIALLY_REPRODUCED";
   if (verdict === "CONTRADICTED") return "RESULT_DIVERGENCE";
@@ -24,7 +27,7 @@ function evidenceState(comment, issueState) {
   const status = field(comment.body, "Status").toLowerCase();
   if (status === "needs_review") return "EVIDENCE_INCOMPLETE";
   if (status === "failed") return "EXECUTION_BLOCKED";
-  return issueState === "open" ? "RUNNING" : "INCONCLUSIVE";
+  return issueState === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE";
 }
 
 function stateClass(state) {
@@ -36,13 +39,14 @@ function stateClass(state) {
 async function enrichedIssue(issue) {
   try {
     const response = await fetch(issue.comments_url + "?per_page=100");
-    const comments = response.ok ? await response.json() : [];
+    if(!response.ok) throw Error("Comments unavailable");
+    const comments = await response.json();
     const comment = [...comments].reverse().find((item) =>
-      item.body && item.body.includes("## AgnXiv result")
+      item.user?.login === "github-actions[bot]" && item.user?.type === "Bot" && /^## AgnXiv result/m.test(item.body || "")
     );
     return { issue, state: evidenceState(comment, issue.state) };
   } catch (error) {
-    return { issue, state: issue.state === "open" ? "RUNNING" : "INCONCLUSIVE" };
+    return { issue, state: issue.state === "open" ? "AWAITING_RESULT" : "INCONCLUSIVE" };
   }
 }
 
@@ -82,3 +86,19 @@ async function loadJobs() {
 }
 
 loadJobs();
+
+const fields=[0,1,2].map(i=>document.getElementById('x'+i)),msg=document.getElementById('delta'),receipt=document.getElementById('receipt');
+function compare(){
+ const [reported,observed,percent]=fields.map(x=>x.valueAsNumber);
+ const tolerance=Math.abs(reported)*percent/100,difference=Math.abs(observed-reported);
+ const valid=[reported,observed,percent,tolerance,difference].every(Number.isFinite)&&percent>=0&&percent<=100;
+ receipt.disabled=!valid;
+ if(!valid){msg.textContent='Enter two numbers and a tolerance from 0% to 100%.';return}
+ const scale=Math.max(tolerance,difference,1e-300),width=180*(tolerance/scale);
+ const band=document.querySelector('#band');band.setAttribute('x',240-width);band.setAttribute('width',2*width);
+ document.querySelector('#obs').setAttribute('transform','translate('+(240+180*((observed-reported)/scale))+',0)');
+ const within=difference<=tolerance||(tolerance>0&&difference-tolerance<=Number.EPSILON*Math.abs(reported)*2);
+ msg.textContent=(within?'Within':'Outside')+' tolerance · gap '+Number(difference.toPrecision(6))+' · allowance '+Number(tolerance.toPrecision(6));
+ receipt.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({scope:'Arithmetic only',reported,observed,percent,difference,tolerance,within},null,2)],{type:'application/json'}));a.download='comparison.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+}
+fields.forEach(f=>f.oninput=compare);compare();
