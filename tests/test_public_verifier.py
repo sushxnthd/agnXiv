@@ -19,10 +19,27 @@ const validate = Function(source.slice(source.indexOf("function normalizeArxiv")
 assert(validate("https://arxiv.org/abs/1403.6652v1"));
 assert(!validate("1403.6652"));
 assert(!validate("1403.6652v0"));
-for (const name of ["result.js", "lookup.js", "app.js"]) {
-    const code = get(name);
-    assert(code.includes('user?.login === "github-actions[bot]"'));
-    assert(code.includes('user?.type === "Bot"'));
+const common = get("common.js");
+const workerResult = Function(common.slice(common.indexOf("function workerResult")) + ";return workerResult")();
+const user = {login:"github-actions[bot]", type:"Bot"};
+const valid = {user, body:"## AgnXiv result\n\n**Status:** completed"};
+const newer = {...valid, body:"## AgnXiv result\r\n**Status:** needs_review"};
+const invalid = [
+    {...valid, user:{...user, type:"User"}},
+    {...valid, user:{...user, login:"unrelated[bot]"}},
+    {...valid, body:"Quoted report\n## AgnXiv result"},
+    {...valid, body:"## AgnXiv result spoof"},
+    {body:valid.body}, {}, {user},
+];
+assert.equal(workerResult([]), undefined);
+assert.equal(workerResult(invalid), undefined);
+assert.equal(workerResult([valid, ...invalid]), valid);
+assert.equal(workerResult([valid, newer, ...invalid]), newer);
+for (const name of ["result", "lookup", "app", "challenge"]) {
+    const html = get((name === "app" ? "index" : name) + ".html");
+    assert(html.includes('src="./common.js"'));
+    assert(html.indexOf("common.js") < html.indexOf(name + ".js"));
+    assert(get(name + ".js").includes("workerResult("));
 }
 """
     subprocess.run(["node", "-e", script], cwd=SITE, check=True, timeout=15)
