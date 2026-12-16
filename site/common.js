@@ -18,9 +18,7 @@ async function registryPages(url,limit=Infinity){
  }
  return records;
 }
-function workerResult(comments){
- return comments.findLast(c=>c.user?.login==='github-actions[bot]'&&c.user.type==='Bot'&&/^## AgnXiv result\s*(?:\r?\n|$)/.test(c.body||''));
-}
+
 for(const button of document.querySelectorAll('[data-copy]')){
  const label=button.innerText;
  button.onclick=async()=>{
@@ -28,4 +26,10 @@ for(const button of document.querySelectorAll('[data-copy]')){
   try{await navigator.clipboard.writeText(value);button.innerText='Copied ✓';setTimeout(()=>button.innerText=label,2000)}
   catch{window.prompt('Copy this text',value)}
  };
+}
+
+// Use only an official worker report, even when the thread has newer replies.
+function workerResult(comments){
+ return comments.findLast(c=>c.user?.login === 'github-actions[bot]' &&
+  c.user?.type === 'Bot' && /^## AgnXiv result\s*(?:\r?\n|$)/.test(c.body||''));
 }
