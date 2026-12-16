@@ -32,7 +32,7 @@ function field(text, label) {
   const match = String(text || "").match(
     new RegExp("\\*\\*" + safe + ":\\*\\*\\s*(?:\\*\\*)?([^\\n*]+)", "i")
   );
-  return match ? match[1].replace(/`/g, "").trim() : "";
+  return match ? match[1].replace(/[`*]/g, "").trim() : "";
 }
 
 function evidenceState(comment, issue) {
@@ -58,15 +58,10 @@ function badgeClass(state) {
 }
 
 async function loadIssueAttempt(issue) {
-  const response = await fetch(issue.comments_url + "?per_page=100");
-  if(!response.ok) throw Error("Comments unavailable");
-    const comments = await response.json();
-  const comment = [...comments].reverse().find((item) =>
-    item.user?.login === "github-actions[bot]" && item.user?.type === "Bot" && /^## AgnXiv result/m.test(item.body || "")
-  );
+  const comment = workerResult(await registryPages(issue.comments_url));
   const state = evidenceState(comment, issue);
   return {
-    number: issue.number,
+    paper: section(issue.body,"arXiv ID"),number: issue.number,
     state,
     created: issue.created_at,
     repository: comment ? field(comment.body, "Repository") : section(issue.body, "Public GitHub repository"),
@@ -81,9 +76,9 @@ async function loadIssueAttempt(issue) {
 function renderNoRecord(arxiv) {
   result.classList.remove("hidden");
   result.innerHTML =
-    '<div class="lookup-empty"><div class="eyebrow">No match in recent issues</div>' +
-    '<h2>No recent verification found for ' + esc(arxiv) + '.</h2>' +
-    '<p>The lookup checks the latest 100 issues and pull requests. For older records, enter the issue number.</p>' +
+    '<div class="lookup-empty"><div class="eyebrow">No matching request</div>' +
+    '<h2>No verification found for ' + esc(arxiv) + '.</h2>' +
+    '<p>Try the unversioned ID to include other versions, or enter a known issue number.</p>' +
     '<a class="button primary" href="./verify.html?arxiv=' + encodeURIComponent(arxiv) + '">Verify this paper</a></div>';
 }
 
@@ -96,8 +91,11 @@ function renderRecord(arxiv, attempts, challenges) {
   if (counts.RESULT_DIVERGENCE && counts.REPRODUCED) overall = "MIXED_EVIDENCE";
   else if (counts.RESULT_DIVERGENCE) overall = "RESULT_DIVERGENCE";
   else if (counts.REPRODUCED) overall = "REPRODUCED";
+  else if(counts.CONDITIONAL_EVIDENCE)overall="CONDITIONAL_EVIDENCE";
+  else if(counts.PARTIALLY_REPRODUCED)overall="PARTIALLY_REPRODUCED";
 
   result.classList.remove("hidden");
+  if(new Set(attempts.map(a=>a.paper)).size>1)overall="MULTIPLE_VERSIONS";
   result.innerHTML =
     '<div class="lookup-record-head"><div><div class="eyebrow">Living evidence record</div>' +
     '<h2>arXiv:' + esc(arxiv) + '</h2><p>' + attempts.length + ' public AgnXiv attempt' +
@@ -106,12 +104,12 @@ function renderRecord(arxiv, attempts, challenges) {
     '<div class="lookup-stats">' +
       '<div><strong>' + (counts.REPRODUCED || 0) + '</strong><span>reproduced</span></div>' +
       '<div><strong>' + (counts.RESULT_DIVERGENCE || 0) + '</strong><span>divergence</span></div>' +
-      '<div><strong>' + ((counts.EVIDENCE_INCOMPLETE || 0) + (counts.INCONCLUSIVE || 0) + (counts.EXECUTION_BLOCKED || 0)) + '</strong><span>unresolved</span></div>' +
+      '<div><strong>' + (attempts.length-(counts.REPRODUCED||0)-(counts.RESULT_DIVERGENCE||0)) + '</strong><span>other outcomes</span></div>' +
       '<div><strong>' + challenges.length + '</strong><span>challenges</span></div>' +
     '</div>' +
     '<div class="attempt-list">' + attempts.map((attempt) =>
       '<a class="attempt-row" href="./result.html?issue=' + attempt.number + '">' +
-        '<div><div class="attempt-id">AX-GH-' + attempt.number + '</div>' +
+        '<div><div class="attempt-id">AX-GH-' + attempt.number + ' · ' + esc(attempt.paper) + '</div>' +
         '<strong>' + esc(attempt.repository || "Unknown repository") + '</strong>' +
         '<span>' + new Date(attempt.created).toLocaleString() + '</span></div>' +
         '<div class="attempt-details">' +
@@ -120,6 +118,7 @@ function renderRecord(arxiv, attempts, challenges) {
           '<span class="badge ' + badgeClass(attempt.state) + '">' + esc(attempt.state) + '</span>' +
         '</div></a>'
     ).join("") + '</div>' +
+    challenges.map(i=>'<p><a class="raw-link" href="https://github.com/sushxnthd/agnXiv/issues/'+i.number+'">'+esc(i.title)+' ↗</a></p>').join('')+
     '<div class="lookup-actions"><a class="button primary" href="./verify.html?arxiv=' + encodeURIComponent(arxiv) + '">Add an independent attempt</a></div>';
 }
 
@@ -133,22 +132,27 @@ async function search(query) {
   }
 
   const arxiv = normalizeArxiv(query);
-  if (!arxiv) return;
+  if(!/^(?:[a-z-]+\/\d{7}|\d{4}\.\d{4,5})(?:v[1-9]\d*)?$/i.test(arxiv)){
+    result.classList.remove('hidden');result.textContent='Enter a paper ID such as 1403.6652 or a record such as AX-GH-26.';return;
+  }
+  if(location.protocol!=='file:')history.replaceState(null,'','?q='+encodeURIComponent(arxiv));
 
   result.classList.remove("hidden");
   result.innerHTML = '<div class="lookup-loading"><div class="spinner"></div><p>Searching public AgnXiv evidence…</p></div>';
 
   try {
-    const response = await fetch("https://api.github.com/repos/sushxnthd/agnXiv/issues?state=all&per_page=100");
-    if (!response.ok) throw new Error("registry unavailable");
-    const allIssues = (await response.json()).filter((item) => !item.pull_request);
+    const allIssues=(await registryPages('https://api.github.com/repos/sushxnthd/agnXiv/issues?state=all')).filter(i=>!i.pull_request);
+    function matches(value){
+      const found=normalizeArxiv(value);
+      return arxiv===found||(!/v\d+$/i.test(arxiv)&&found.replace(/v\d+$/i,'')===arxiv);
+    }
     const issues = allIssues.filter((item) =>
       item.title.startsWith("[AgnXiv Verify]") &&
-      normalizeArxiv(section(item.body, "arXiv ID")) === arxiv
+      matches(section(item.body, "arXiv ID"))
     );
     const challenges = allIssues.filter((item) =>
       item.title.startsWith("[AgnXiv Challenge]") &&
-      normalizeArxiv(section(item.body, "Paper")) === arxiv
+      matches(section(item.body, "Paper"))
     );
     if(id!==queryId)return;
     if (!issues.length) {

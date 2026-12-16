@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#09060f">
-  <meta name="description" content="Submit a computational paper to AgnXiv for independent verification.">
-  <title>Verify — AgnXiv</title><link rel="stylesheet" href="./styles.css">
-</head>
-<body data-page="verify"><div class="site-grid" aria-hidden="true"></div>
-  <header class="topbar"><div class="shell nav-shell">
-    <a class="brand brand-lockup" href="./"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-stack"><strong>agnXiv</strong><small>Kernellum Labs</small></span></a>
-    <nav class="nav-links"><a href="./lookup.html">Evidence</a><a class="active" href="./verify.html">Verify</a><a href="./#protocol">Protocol</a><a href="./#validation">Validation</a></nav>
-    <span class="product-state"><span class="dot"></span>Public beta</span>
-  </div></header>
-  <main class="shell workspace">
-    <section class="workspace-head"><div class="eyebrow">NEW VERIFICATION / AX REQUEST</div><h1>Bind the claim.<br>Run the evidence.</h1><p>Submit the exact paper and source repository. AgnXiv pins the code revision, discovers quantitative claims, reconstructs the workflow, and executes only where the evidence chain is explicit enough to support a scientific verdict.</p></section>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0c0c">
+<title>Verify · agnXiv</title>
+<meta name="description" content="Reproduce computational claims from versioned papers and pinned code. Inspect the measurements, runtime limits and evidence behind each attempt.">
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./styles.css">
+</head><body class="inside">
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="./mark.svg" alt="" width="30" height="28">agnXiv</a>
+<nav id="links"><a href="./research.html">Research</a><a href="./lookup.html">Evidence</a><a href="./#protocol">Protocol</a><a href="./#runs">Registry</a><a href="./docs.html">Docs</a></nav>
+<div class="actions"><a class="source" href="https://github.com/sushxnthd/agnXiv">GitHub ↗</a><a class="button" href="./lookup.html">Find a record ↗</a><a class="button light" href="./verify.html">Verify a claim</a>
+<button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu">☰</button></div></div></header>
+<main id="content" class="shell workspace">
+    <section class="workspace-head"><div class="eyebrow">NEW VERIFICATION / AX REQUEST</div><h1>Verify a claim.</h1><p>Choose a paper and a code revision, or use a verification manifest. You’ll review the public request before it goes to GitHub.</p></section>
     <section class="verify-layout">
       <form id="verify-form" class="form-panel">
         <div class="mode-switch" role="group" aria-label="Verification mode">
@@ -21,16 +21,16 @@
           <button class="mode-option" type="button" data-mode="manifest"><strong>MANIFEST</strong><span>Execute an existing agnxiv.json contract.</span></button>
         </div>
         <input type="hidden" id="mode" value="auto">
-        <label class="field auto-field"><span>01 / PAPER</span><small>version required, e.g. v1</small><input id="arxiv" autocomplete="off" placeholder="https://arxiv.org/abs/1403.6652v1" required></label>
-        <label class="field"><span>02 / SOURCE REPOSITORY</span><small>public GitHub repository</small><input id="repository" autocomplete="off" placeholder="owner/repository" required></label>
+        <label class="field auto-field"><span>01 / PAPER</span><small>version required, e.g. v1</small><input id="arxiv" maxlength="120" autocomplete="off" placeholder="https://arxiv.org/abs/1403.6652v1" required></label>
+        <label class="field"><span>02 / SOURCE REPOSITORY</span><small>public GitHub repository</small><input id="repository" maxlength="180" autocomplete="off" placeholder="owner/repository" required></label>
         <div class="two-col">
-          <label class="field"><span>03 / GIT REF</span><small>40-character commit SHA</small><input id="git-ref" autocomplete="off" placeholder="Full commit SHA" required></label>
-          <label class="field manifest-field hidden"><span>04 / MANIFEST</span><small>repository-relative path</small><input id="spec-path" autocomplete="off" placeholder="agnxiv.json"></label>
+          <label class="field"><span>03 / GIT REF</span><small>40-character commit SHA</small><input id="git-ref" maxlength="40" autocomplete="off" placeholder="Full commit SHA" required></label>
+          <label class="field manifest-field hidden"><span>04 / MANIFEST</span><small>repository-relative path</small><input id="spec-path" maxlength="240" autocomplete="off" placeholder="agnxiv.json"></label>
         </div>
-        <div class="preflight" id="preflight">
+        <button class="text-button" id="resolve" type="button">Look up latest commit ↗</button><p id="resolved" aria-live="polite"></p><div class="preflight" id="preflight">
           <div class="preflight-row"><span class="check neutral" id="paper-check">○</span><span>Paper identity</span><b id="paper-status">Waiting</b></div>
           <div class="preflight-row"><span class="check neutral" id="repo-check">○</span><span>Repository identity</span><b id="repo-status">Waiting</b></div>
-          <div class="preflight-row"><span class="check good">●</span><span>Execution network</span><b>Disabled</b></div>
+          <div class="preflight-row"><span class="check good">●</span><span>Runtime network</span><b>Disabled</b></div>
           <div class="preflight-row"><span class="check good">●</span><span>Worker boundary</span><b>Ephemeral VM</b></div>
         </div>
         <p role="alert" id="warn"></p><div class="submit-block"><button class="button primary large" type="submit">Prepare verification ↗</button><p>Public beta requests are authenticated through GitHub. A public request is created only after confirmation there.</p></div>
@@ -43,13 +43,14 @@
           <li><span>4</span><div><strong>EXECUTE</strong><p>Run credential-free, no-network, bounded compute.</p></div></li>
           <li><span>5</span><div><strong>SEAL</strong><p>Emit verdict, evidence grade and replayable provenance.</p></div></li>
         </ol></div>
-        <div class="side-card demo-card"><div><span class="badge verified">BENCHMARK</span><h3>Load DeepWalk</h3><p>Populate the frozen public benchmark inputs.</p></div><button type="button" class="text-button" id="load-demo">LOAD →</button></div>
+        <div class="side-card demo-card"><div><span class="badge verified">BENCHMARK</span><h3>Load DeepWalk</h3><p>Fill the form with a pinned example.</p></div><button type="button" class="text-button" id="load-demo">LOAD →</button></div>
       </aside>
     </section>
   </main>
   <div class="modal-backdrop hidden" id="submit-modal" role="dialog" aria-modal="true" aria-label="Confirm public request"><div class="modal">
-    <button class="modal-close" id="modal-close" aria-label="Close">×</button><div class="eyebrow">REQUEST COMPILED</div><h2>Ready for authenticated submit.</h2><p>Your request is structured and prefilled. Submitting creates a public GitHub issue. Include public data only. A worker may attempt the request.</p><div class="request-summary" id="request-summary"></div><div class="modal-actions"><a class="button primary" id="github-submit" href="#">Continue to GitHub ↗</a><button class="button ghost" type="button" id="modal-cancel">Edit request</button></div><p class="modal-note">The underlying issue remains the public request/provenance thread.</p>
+    <button class="modal-close" id="modal-close" aria-label="Close">×</button><div class="eyebrow">REQUEST COMPILED</div><h2>Review your request.</h2><p>Your request is structured and prefilled. Submitting creates a public GitHub issue. Include public data only. A worker may attempt the request.</p><div class="request-summary" id="request-summary"></div><div class="modal-actions"><a class="button primary" id="github-submit" href="#">Continue to GitHub ↗</a><button class="button ghost" type="button" id="modal-cancel">Edit request</button></div><p class="modal-note">The underlying issue remains the public request/provenance thread.</p>
   </div></div>
-  <footer><div class="shell footer-inner"><a class="brand brand-lockup" href="./"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-stack"><strong>agnXiv</strong><small>Kernellum Labs</small></span></a><span class="mono">DISCOVERY ≠ VERDICT</span><div class="footer-links"><a href="https://github.com/sushxnthd/agnXiv">GitHub</a><a href="./lookup.html">Evidence</a></div></div></footer>
-  <script src="./verify.js"></script>
+  
+<footer><div class="shell"><a class="brand" href="./"><img src="./mark.svg" width="28" height="26" alt="">agnXiv</a><span>Kernellum Labs · Public beta</span><a href="./research.html">Research</a><a href="./docs.html">Documentation</a><a href="https://github.com/sushxnthd/agnXiv">Source ↗</a></div></footer>
+<script src="./common.js"></script><script src="./verify.js"></script>
 </body></html>

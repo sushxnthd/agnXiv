@@ -15,7 +15,7 @@ function extract(text, label) {
   const match = String(text || "").match(
     new RegExp("\\*\\*" + safe + ":\\*\\*\\s*([^\\n]+)", "i")
   );
-  return match ? match[1].replace(/`/g, "").trim() : "";
+  return match ? match[1].replace(/[`*]/g, "").trim() : "";
 }
 
 function section(text, heading) {
@@ -36,16 +36,10 @@ async function loadTarget() {
 
   try {
     const issueUrl = "https://api.github.com/repos/sushxnthd/agnXiv/issues/" + targetIssue;
-    const responses = await Promise.all([
-      fetch(issueUrl),
-      fetch(issueUrl + "/comments?per_page=100")
-    ]);
-    if (!responses[0].ok) throw new Error("target unavailable");
-    const issue = await responses[0].json();
-    const comments = responses[1].ok ? await responses[1].json() : [];
-    const resultComment = [...comments].reverse().find((item) =>
-      item.body && item.body.includes("## AgnXiv result")
-    );
+    const [response,comments]=await Promise.all([fetch(issueUrl),registryPages(issueUrl+'/comments')]);
+    const issue=await response.json();
+    if(!response.ok||issue.number!==targetIssue||issue.pull_request||!issue.title?.startsWith('[AgnXiv Verify]'))throw Error('Invalid request');
+    const resultComment=workerResult(comments);
     const raw = resultComment ? resultComment.body : "";
     target = {
       issue: targetIssue,
@@ -106,7 +100,10 @@ form.addEventListener("submit", (event) => {
   const ref = document.getElementById("challenge-ref").value.trim();
   const observed = document.getElementById("challenge-observed").value.trim();
   const rationale = document.getElementById("challenge-rationale").value.trim();
-  if (!validRepo(repository) || !ref || !observed || !rationale) return;
+  if(!validRepo(repository)||!ref||!observed||!rationale){
+    document.getElementById('challenge-warning').textContent='Check the owner/repository, revision, observed value and explanation.';return;
+  }
+  document.getElementById('challenge-warning').textContent='';
 
   const url = new URL("https://github.com/sushxnthd/agnXiv/issues/new");
   url.searchParams.set("title", "[AgnXiv Challenge] " + target.attemptId);
@@ -119,13 +116,22 @@ form.addEventListener("submit", (event) => {
     '<div><span>Evidence</span><b>' + esc(repository + "@" + ref) + '</b></div>' +
     '<div><span>Observed</span><b>' + esc(observed) + '</b></div>';
   modal.classList.remove("hidden");
+  document.querySelectorAll('header,main,footer').forEach(el=>el.inert=true);
+  document.getElementById('challenge-cancel').focus();
 });
 
 ["challenge-modal-close","challenge-cancel"].forEach((id) => {
-  document.getElementById(id).addEventListener("click", () => modal.classList.add("hidden"));
+  document.getElementById(id).addEventListener("click", () => closeChallenge());
 });
 modal.addEventListener("click", (event) => {
-  if (event.target === modal) modal.classList.add("hidden");
+  if (event.target === modal) closeChallenge();
 });
 
 loadTarget();
+
+function closeChallenge(){
+ modal.classList.add('hidden');
+ document.querySelectorAll('header,main,footer').forEach(el=>el.inert=false);
+ form.querySelector('[type=submit]').focus();
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.classList.contains('hidden'))closeChallenge()});

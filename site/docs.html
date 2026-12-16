@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0c0c">
+<title>Documentation · agnXiv</title>
+<meta name="description" content="Reproduce computational claims from versioned papers and pinned code. Inspect the measurements, runtime limits and evidence behind each attempt.">
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./styles.css">
+</head><body class="inside">
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="./mark.svg" alt="" width="30" height="28">agnXiv</a>
+<nav id="links"><a href="./research.html">Research</a><a href="./lookup.html">Evidence</a><a href="./#protocol">Protocol</a><a href="./#runs">Registry</a><a href="./docs.html">Docs</a></nav>
+<div class="actions"><a class="source" href="https://github.com/sushxnthd/agnXiv">GitHub ↗</a><a class="button" href="./lookup.html">Find a record ↗</a><a class="button light" href="./verify.html">Verify a claim</a>
+<button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu">☰</button></div></div></header>
+<main id="content" class="shell article"><div class="eyebrow">Documentation / Public beta</div><h1>Verify a computational claim.</h1><p class="intro">Requests and evidence are public. Use only code and data you can share, and keep credentials out of every field.</p>
+<section><h2>1. Identify the experiment</h2><p>In <a href="./verify.html">the verifier</a>, choose Auto-verify. Paste a versioned arXiv ID such as <code>1403.6652v1</code>, the GitHub repository and the full commit SHA. Copy the SHA from the relevant commit page. Check that the revision matches the experiment.</p><p>For a repository with an existing verification contract, choose Manifest and supply the relative path to its JSON file. The contract specifies what to run and what to compare.</p></section>
+<section><h2>2. Review and submit</h2><p>The browser checks input format. Review the prepared request, sign in to GitHub and confirm the public issue. Keep its issue number. The worker may decline requests that lack an unambiguous command, environment or metric.</p></section>
+<section><h2>3. Read the result</h2><p>Enter the issue number in <a href="./lookup.html">Evidence</a>. Search a bare paper ID to see attempts across versions, or include the version for an exact match. GitHub rate limits can temporarily interrupt lookups. You can also <a href="https://github.com/sushxnthd/agnXiv/issues">inspect the public threads</a>.</p><p>A reproduced metric met the declared comparison rule. Divergence means it missed the threshold under the tested setup. Conditional or inconclusive results need further evidence. To report a mismatch, open the attempt and choose “Challenge this attempt”. Include the revision, measurements and logs.</p></section>
+<section><h2>Local installation</h2><p>Use a fresh Python environment and Docker. Review any manifest and source before execution. See the <a href="https://github.com/sushxnthd/agnXiv#readme">repository guide</a> for runtime and signing options.</p><pre id="install">git clone https://github.com/sushxnthd/agnXiv.git
+cd agnXiv
+python -m pip install -e ".[pdf,sign]"
+agnxiv --help</pre><button class="button primary" data-copy="#install">Copy commands</button></section></main>
+<footer><div class="shell"><a class="brand" href="./"><img src="./mark.svg" width="28" height="26" alt="">agnXiv</a><span>Kernellum Labs · Public beta</span><a href="./research.html">Research</a><a href="./docs.html">Documentation</a><a href="https://github.com/sushxnthd/agnXiv">Source ↗</a></div></footer>
+<script src="./common.js"></script>
+</body></html>

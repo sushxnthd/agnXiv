@@ -22,6 +22,7 @@ function normalizeRepo(value) {
 
 function setMode(mode) {
   modeInput.value = mode;
+  document.querySelector('#paper-check + span').textContent=mode==='auto'?'Paper identity':'Manifest path';
   document.querySelectorAll(".mode-option").forEach((button) => {
     button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
     button.classList.toggle("active", button.dataset.mode === mode);
@@ -34,7 +35,7 @@ function setMode(mode) {
 }
 
 function validRepo(value) {
-  return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(normalizeRepo(value));
+  return /^[a-z\d][a-z\d-]{0,38}\/(?!\.{1,2}$)[a-z\d_.-]{1,100}$/i.test(normalizeRepo(value));
 }
 
 function validArxiv(value) {
@@ -101,7 +102,7 @@ function openPreparedRequest() {
   if(mode==='manifest'&&(!/^[a-zA-Z0-9._/-]+\.json$/.test(spec)||spec.split('/').some(s=>['.','..',''].includes(s)))){specInput.focus();warning.textContent='Choose a relative JSON path inside the repository.';return}
   if (!validRepo(repo)) {
     repoInput.focus();
-    updatePreflight();
+    updatePreflight();warning.textContent="Use a public GitHub owner/repository."; 
     return;
   }
   if (mode === "auto" && !validArxiv(arxiv)) {
@@ -122,7 +123,7 @@ function openPreparedRequest() {
   githubSubmit.href = url.toString();
 
   const values = [
-    ["Mode", mode === "auto" ? "AUTO_PLAN" : "VERIFY_SPEC"],
+    ["Mode", mode === "auto" ? "AUTO_VERIFY" : "VERIFY_SPEC"],
     ["Repository", repo],
     ["Git ref", ref],
     [mode === "auto" ? "Paper" : "Manifest", mode === "auto" ? arxiv : spec]
@@ -160,3 +161,32 @@ if (initialArxiv) {
   arxivInput.value = normalizeArxiv(initialArxiv);
 }
 updatePreflight();
+
+const resolved=document.getElementById('resolved');
+const resolveButton=document.getElementById('resolve');
+resolveButton.onclick=async()=>{
+ const repo=normalizeRepo(repoInput.value),before=refInput.value;
+ if(!validRepo(repo)){resolved.textContent='Enter a public GitHub repository first.';return}
+ resolveButton.disabled=true;
+ resolved.textContent='Looking up the default branch…';
+ try{
+  const response=await fetch('https://api.github.com/repos/'+repo+'/commits?per_page=1',{signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw Error();
+  const sha=(await response.json())[0]?.sha;
+  if(!/^[0-9a-f]{40}$/.test(sha))throw Error();
+  if(repo!==normalizeRepo(repoInput.value)||refInput.value!==before){resolved.textContent='';return}
+  refInput.value=sha;
+  resolved.textContent='Latest default branch commit. Confirm this revision matches the paper.';
+  updatePreflight();
+ }catch{resolved.textContent='Could not fetch this revision. Paste a public commit SHA manually.'}
+ finally{resolveButton.disabled=false}
+};
+repoInput.addEventListener('input',()=>{if(resolved.textContent.startsWith('Latest default'))refInput.value='';resolved.textContent=''});
+refInput.addEventListener('input',()=>resolved.textContent='');
+document.getElementById('load-demo').addEventListener('click',()=>resolved.textContent='');
+if(new URLSearchParams(location.search).get('case')==='battery'){
+ arxivInput.value='2604.15702v2';
+ repoInput.value='synthiumjp/metacognitive-monitoring-battery';
+ refInput.value='2f83d0fa506e7af2b72ca191b65ce42e07c9e185';
+ updatePreflight();
+}

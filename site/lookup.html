@@ -1,17 +1,27 @@
 <!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09060f"><meta name="description" content="Search AgnXiv public computational verification evidence."><title>Evidence lookup — AgnXiv</title><link rel="stylesheet" href="./styles.css"></head>
-<body data-page="lookup"><div class="site-grid" aria-hidden="true"></div>
-<header class="topbar"><div class="shell nav-shell"><a class="brand brand-lockup" href="./"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-stack"><strong>agnXiv</strong><small>Kernellum Labs</small></span></a><nav class="nav-links"><a class="active" href="./lookup.html">Evidence</a><a href="./verify.html">Verify</a><a href="./#protocol">Protocol</a><a href="./#validation">Validation</a></nav><a class="button compact" href="./verify.html">New verification</a></div></header>
-<main class="shell lookup-shell">
-  <section class="lookup-hero"><div class="eyebrow">PUBLIC EVIDENCE INDEX</div><h1>Search what has<br>actually been tested.</h1><p>Look up a paper or AgnXiv attempt to inspect reproduction attempts, result divergences, unresolved evidence, and the exact execution trail behind each record.</p><form id="lookup-form" class="lookup-form"><input id="lookup-query" autocomplete="off" placeholder="arXiv URL / 1403.6652 / AX-GH-26" aria-label="Paper or AgnXiv record"><button class="button primary" type="submit">Query evidence ↗</button></form><p class="lookup-note">ABSENCE OF A RECORD IS NOT EVIDENCE OF FAILURE.</p></section>
-  <section id="lookup-result" class="lookup-result hidden"></section>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0c0c">
+<title>Evidence · agnXiv</title>
+<meta name="description" content="Reproduce computational claims from versioned papers and pinned code. Inspect the measurements, runtime limits and evidence behind each attempt.">
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./styles.css">
+</head><body class="inside">
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="./mark.svg" alt="" width="30" height="28">agnXiv</a>
+<nav id="links"><a href="./research.html">Research</a><a href="./lookup.html">Evidence</a><a href="./#protocol">Protocol</a><a href="./#runs">Registry</a><a href="./docs.html">Docs</a></nav>
+<div class="actions"><a class="source" href="https://github.com/sushxnthd/agnXiv">GitHub ↗</a><a class="button" href="./lookup.html">Find a record ↗</a><a class="button light" href="./verify.html">Verify a claim</a>
+<button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu">☰</button></div></div></header>
+<main id="content" class="shell lookup-shell">
+  <section class="lookup-hero"><div class="eyebrow">PUBLIC EVIDENCE INDEX</div><h1>Find a verification record.</h1><p>Search by arXiv URL, paper ID or attempt number. Include a version to narrow the results.</p><form id="lookup-form" class="lookup-form"><input id="lookup-query" required maxlength="200" autocomplete="off" placeholder="arXiv URL / 1403.6652 / AX-GH-26" aria-label="Paper or AgnXiv record"><button class="button primary" type="submit">Query evidence ↗</button></form><p class="lookup-note">Try <a href="./lookup.html?q=1403.6652">1403.6652</a> or <a href="./result.html?issue=26">AX-GH-26</a></p></section>
+  <section id="lookup-result" aria-live="polite" class="lookup-result hidden"></section>
   <section class="lookup-explainer">
     <article><span>01 / PERSIST</span><h3>Attempts survive.</h3><p>Failed, partial and blocked reproductions remain visible instead of disappearing into private notebooks.</p></article>
     <article><span>02 / NEUTRAL</span><h3>Divergence is not misconduct.</h3><p>A mismatch records an outcome under a declared setup. It is not a paper-level accusation.</p></article>
     <article><span>03 / REPLAY</span><h3>Evidence stays inspectable.</h3><p>Records bind source, commit, environment, observed output, comparison policy and provenance.</p></article>
   </section>
 </main>
-<footer><div class="shell footer-inner"><a class="brand brand-lockup" href="./"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span class="brand-stack"><strong>agnXiv</strong><small>Kernellum Labs</small></span></a><span class="mono">PUBLIC COMPUTATIONAL EVIDENCE</span><div class="footer-links"><a href="https://github.com/sushxnthd/agnXiv">GitHub</a><a href="./verify.html">Verify</a></div></div></footer>
-<script src="./lookup.js"></script>
+
+<footer><div class="shell"><a class="brand" href="./"><img src="./mark.svg" width="28" height="26" alt="">agnXiv</a><span>Kernellum Labs · Public beta</span><a href="./research.html">Research</a><a href="./docs.html">Documentation</a><a href="https://github.com/sushxnthd/agnXiv">Source ↗</a></div></footer>
+<script src="./common.js"></script><script src="./lookup.js"></script>
 </body></html>

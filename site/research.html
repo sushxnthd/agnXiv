@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0c0c">
+<title>Research · agnXiv</title>
+<meta name="description" content="Reproduce computational claims from versioned papers and pinned code. Inspect the measurements, runtime limits and evidence behind each attempt.">
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./styles.css">
+</head><body class="inside">
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="bar">
+<a class="brand" href="./"><img src="./mark.svg" alt="" width="30" height="28">agnXiv</a>
+<nav id="links"><a href="./research.html">Research</a><a href="./lookup.html">Evidence</a><a href="./#protocol">Protocol</a><a href="./#runs">Registry</a><a href="./docs.html">Docs</a></nav>
+<div class="actions"><a class="source" href="https://github.com/sushxnthd/agnXiv">GitHub ↗</a><a class="button" href="./lookup.html">Find a record ↗</a><a class="button light" href="./verify.html">Verify a claim</a>
+<button class="menu" aria-expanded="false" aria-controls="links" aria-label="Menu">☰</button></div></div></header>
+<main id="content" class="shell article"><div class="eyebrow">Research / Field notes</div><h1>Two ways a replay can fall short.</h1>
+<p class="intro">One run produced numbers outside the declared tolerance. Another stopped before it could make a comparison. Those outcomes tell us different things.</p>
+<section><div class="eyebrow">01 / Numeric divergence</div><h2>Metacognitive Monitoring Battery</h2>
+<p>The verifier reconstructed the runtime for the paper <a href="https://arxiv.org/abs/2604.15702">arXiv 2604.15702</a> using <a href="https://github.com/synthiumjp/metacognitive-monitoring-battery/tree/2f83d0fa506e7af2b72ca191b65ce42e07c9e185">revision 2f83d0f</a>. Both reliability estimates came out slightly lower than reported.</p>
+<table><thead><tr><th>Metric</th><th>Paper</th><th>Replay</th><th>Gap</th></tr></thead><tbody><tr><td>Split-half</td><td>0.51</td><td>0.504</td><td>1.18%</td></tr><tr><td>Spearman–Brown</td><td>0.68</td><td>0.67</td><td>1.47%</td></tr></tbody></table>
+<p>The rule divides the absolute gap by the magnitude of the reported value. Both gaps exceed the preset 1% threshold. Neither comparison establishes why the values differ. Dependencies may have changed since publication.</p><a class="button primary" href="./verify.html?case=battery">Load v2 inputs →</a> <a href="https://github.com/sushxnthd/agnXiv/blob/main/.github/workflows/zero-manifest-real-paper.yml">Inspect workflow ↗</a></section>
+<section><div class="eyebrow">02 / Incomplete evidence</div><h2>DeepWalk</h2><p>Attempt AX-GH-26 completed eight of nine stages. Historical dependency versions made the original environment uncertain. The worker asked for review before issuing a numeric verdict. The 88.9% automation figure measures progress through the workflow.</p><a href="./result.html?issue=26">Read the attempt →</a> · <a href="https://github.com/sushxnthd/agnXiv/actions/runs/39120834449">Execution log ↗</a></section>
+<section><div class="eyebrow">Sensitivity analysis / Derived from the displayed values</div><h2>How much does the threshold matter?</h2><p>Keep the observed values fixed and vary only the relative tolerance. At 1.25%, the split-half result falls within the limit. The Spearman–Brown result still falls outside it. At 1.50%, both fall within the limit.</p><table><thead><tr><th>Tolerance</th><th>Split-half</th><th>Spearman–Brown</th></tr></thead><tbody><tr><td>0.50%</td><td>Outside</td><td>Outside</td></tr><tr><td>1.00%</td><td>Outside</td><td>Outside</td></tr><tr><td>1.25%</td><td>Within</td><td>Outside</td></tr><tr><td>1.50%</td><td>Within</td><td>Within</td></tr><tr><td>2.00%</td><td>Within</td><td>Within</td></tr></tbody></table><p>These are arithmetic comparisons using the printed values. Rounding can affect borderline decisions. The original 1% rule stays fixed for the recorded run.</p><a href="./#validation">Try another tolerance →</a></section><section><h2>What these cases establish</h2><p>These examples illustrate decision rules. Estimating performance across research fields would require a representative sample, independently labeled outcomes and a fixed evaluation protocol.</p><a href="https://github.com/sushxnthd/agnXiv#readme">Implementation and limitations ↗</a></section></main>
+<footer><div class="shell"><a class="brand" href="./"><img src="./mark.svg" width="28" height="26" alt="">agnXiv</a><span>Kernellum Labs · Public beta</span><a href="./research.html">Research</a><a href="./docs.html">Documentation</a><a href="https://github.com/sushxnthd/agnXiv">Source ↗</a></div></footer>
+<script src="./common.js"></script>
+</body></html>
